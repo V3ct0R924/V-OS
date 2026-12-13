@@ -1,0 +1,15 @@
+#!/bin/sh
+# Pone el fondo de V-OS la primera vez que entra cada usuario.
+marca="$HOME/.config/vos-fondo-puesto"
+[ -e "$marca" ] && exit 0
+intento=0
+while [ "$intento" -lt 10 ]; do
+    sleep 3
+    if plasma-apply-wallpaperimage /usr/share/backgrounds/vos/fondo.svg; then
+        mkdir -p "$HOME/.config"
+        : > "$marca"
+        exit 0
+    fi
+    intento=$((intento + 1))
+done
+exit 1

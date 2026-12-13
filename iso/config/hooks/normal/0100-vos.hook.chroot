@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+# Nombre del sistema. ID sigue siendo "debian" para no romper herramientas.
+rm -f /etc/os-release
+sed -e 's/^PRETTY_NAME=.*/PRETTY_NAME="V-OS 0.1 (base Debian 13)"/' \
+    -e 's/^NAME=.*/NAME="V-OS"/' /usr/lib/os-release > /etc/os-release
+
+systemctl enable vector-core.service

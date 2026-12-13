@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+lb config noauto \
+  --distribution trixie \
+  --architectures amd64 \
+  --archive-areas "main contrib non-free non-free-firmware" \
+  --binary-images iso-hybrid \
+  --debian-installer none \
+  --iso-volume "V-OS" \
+  --bootappend-live "boot=live components hostname=vos locales=es_AR.UTF-8 keyboard-layouts=latam timezone=America/Argentina/Buenos_Aires" \
+  "$@"

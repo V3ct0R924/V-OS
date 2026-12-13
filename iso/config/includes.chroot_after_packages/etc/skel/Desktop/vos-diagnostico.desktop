@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Diagnostico de V-OS
+Comment=Crea vos-diagnostico.txt en la carpeta personal
+Exec=sh -c "/usr/bin/vos-diagnostico; echo; echo Presiona Enter para cerrar; read x"
+Terminal=true
+Icon=utilities-system-monitor
+Categories=System;

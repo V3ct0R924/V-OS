@@ -1,0 +1,14 @@
+/target/
+**/target/
+Cargo.lock
+*.log
+*.tmp
+*.iso
+*.deb
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Proyecto anterior, solo queda en la PC
+_descartado/

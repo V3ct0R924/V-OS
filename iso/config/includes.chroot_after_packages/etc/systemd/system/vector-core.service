@@ -1,0 +1,14 @@
+[Unit]
+Description=Vector Core (monitor de V-OS)
+
+[Service]
+ExecStart=/usr/bin/vector-core -c /etc/v-os/vector-core.toml run
+# El programa se apaga limpio con la misma senal que Ctrl-C.
+KillSignal=SIGINT
+Restart=on-failure
+RestartSec=5
+DynamicUser=yes
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

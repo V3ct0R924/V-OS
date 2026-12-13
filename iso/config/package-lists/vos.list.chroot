@@ -1,0 +1,13 @@
+task-kde-desktop
+task-spanish
+task-spanish-kde-desktop
+calamares
+calamares-settings-debian
+firmware-linux
+firmware-misc-nonfree
+firmware-nvidia-graphics
+firmware-amd-graphics
+firmware-realtek
+firmware-iwlwifi
+pciutils
+usbutils

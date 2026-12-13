@@ -1,0 +1,55 @@
+name: Construir ISO
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Liberar espacio
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+
+      - name: Probar y compilar vector-core
+        run: |
+          cargo test
+          cargo build --release
+
+      - name: Construir la ISO
+        run: |
+          docker run --rm --privileged -v "$PWD:/vos" -w /vos/iso debian:trixie bash -c '
+            apt-get update && apt-get install -y live-build && bash build.sh
+          '
+
+      - name: Guardar el registro de construccion
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registro
+          path: iso/build.log
+          if-no-files-found: ignore
+
+      - name: Guardar la ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: v-os-iso
+          path: iso/*.iso
+          compression-level: 0
+          retention-days: 3
+
+      - name: Arrancar la ISO y sacar captura
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 socat imagemagick
+          sudo bash iso/probar.sh "$(ls iso/*.iso | head -1)" captura.png
+
+      - name: Guardar la captura
+        uses: actions/upload-artifact@v4
+        with:
+          name: captura
+          path: captura.png

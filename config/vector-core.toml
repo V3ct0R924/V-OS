@@ -1,0 +1,14 @@
+# Configuracion de Vector Core
+
+[logging]
+level = "info"   # trace, debug, info, warn, error
+json = false
+
+[monitor]
+interval_secs = 10
+disk_path = "/"  # en Windows se usa el primer disco si no coincide
+
+# Porcentajes de uso a partir de los cuales se avisa
+[thresholds]
+warning = 80.0
+critical = 90.0

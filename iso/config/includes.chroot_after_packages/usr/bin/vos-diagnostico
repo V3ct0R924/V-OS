@@ -1,0 +1,25 @@
+#!/bin/sh
+# Junta la informacion necesaria para encontrar errores en un solo archivo.
+salida="${1:-$HOME/vos-diagnostico.txt}"
+
+seccion() {
+    printf '\n===== %s =====\n' "$1"
+    shift
+    "$@" 2>&1
+}
+
+{
+    seccion "Sistema" cat /etc/os-release
+    seccion "Kernel" uname -r
+    seccion "Arranque" cat /proc/cmdline
+    seccion "Hardware PCI" lspci -nnk
+    seccion "USB" lsusb
+    seccion "Memoria" free -h
+    seccion "Discos" df -h
+    seccion "Vector Core" /usr/bin/vector-core status
+    seccion "Servicio" systemctl status vector-core --no-pager
+    seccion "Servicios con fallos" systemctl --failed --no-pager
+    seccion "Errores del arranque" journalctl -b -p warning -n 300 --no-pager
+} | sed -E 's/([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}/[mac]/g' > "$salida"
+
+echo "Listo: $salida"
