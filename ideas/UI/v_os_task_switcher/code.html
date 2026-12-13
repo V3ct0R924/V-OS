@@ -1,0 +1,480 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V-OS — Task Switcher</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'obsidian': '#101216',
+        'graphite': '#1B2028',
+        'slate': '#29313D',
+        'frost': '#DCE3EB',
+        'muted': '#8995A5',
+        'accent-blue': '#6C9DCE',
+        'primary': '#6C9DCE',
+        'on-primary': '#001D34',
+        'primary-container': '#094A76',
+        'on-primary-container': '#CFE5FF',
+        'surface': '#101216',
+        'surface-container-low': '#171C24',
+        'surface-container': '#1B2028',
+        'surface-container-high': '#29313D',
+        'surface-container-highest': '#37485B',
+        'on-surface': '#DCE3EB',
+        'on-surface-variant': '#8995A5',
+        'outline': '#5A5F68',
+        'outline-variant': '#2C3139',
+        'error': '#FF897D',
+        'on-error': '#410002',
+        'success': '#6EE7B7',
+        'on-success': '#022C22',
+        'warning': '#F4BD6A',
+        'on-warning': '#291800',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'window-enter': '200ms',
+        'window-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'window-enter': '0ms',
+        'window-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'window-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'window-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes vosSwitcherEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes vosCardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-switcher-enter {
+      animation: vosSwitcherEnter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .animate-card-enter {
+      animation: vosCardEnter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .ts-card-closing {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-switcher-enter,
+      .animate-card-enter {
+        animation: none !important;
+      }
+      .ts-card {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-frost font-body antialiased">
+
+  <!-- Desktop Shell Root -->
+  <div class="min-h-[1024px] w-full relative overflow-hidden bg-obsidian flex flex-col justify-between select-none" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Wallpaper -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBVX_e1phKr6_4hgJQJjbl_YW6mM969uUZoFuVv4jwETqiesp5QBJjQxUy83g8srDpyuLn8vxpgJGRjrmkdRXVUxbCBMziBhXQX4-BgeW7n64rRXeb3-4Ozeuod9V4-Lo-gFmiFYaS6iHIVVWnH9aedX89F3I-khEis00OQVmFHApa8oX_ivB-WX_TAGc-AFLrDvJzfPOfZHSe4fXzDRGjP73EdcEs_S6HXdjapOogL5c--7cXWRwN25IaQ-CJ7AoR6ZutuzYKM6CBp5v8v" alt class="absolute inset-0 w-full h-full object-cover opacity-85 pointer-events-none">
+    <div class="absolute inset-0 bg-obsidian/45 backdrop-blur-sm pointer-events-none"></div>
+
+    <!-- Minimal Top Panel -->
+    <header class="relative z-30 h-9 w-full bg-graphite/80 backdrop-blur-xl border-b border-outline-variant/70 px-gutter-lg flex items-center justify-between">
+      <div class="flex items-center gap-gutter-md">
+        <button type="button" aria-label="Open V-OS application launcher" class="inline-flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm hover:bg-slate/70 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-blue">
+          <svg class="w-4 h-4 text-accent-blue" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 5L12 19L20 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M8.5 5L12 11.5L15.5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"></path>
+          </svg>
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg text-frost tracking-tight">V-OS</span>
+        </button>
+
+        <div class="h-3.5 w-px bg-outline-variant/80"></div>
+
+        <nav aria-label="Workspaces" class="flex items-center gap-gutter-xs">
+          <button type="button" aria-current="page" class="px-gutter-sm py-0.5 rounded-sm bg-slate text-frost border border-accent-blue/40 font-mono text-mono-sm tabular-nums transition-colors duration-state-change">1</button>
+          <button type="button" class="px-gutter-sm py-0.5 rounded-sm text-muted hover:text-frost hover:bg-slate/50 font-mono text-mono-sm tabular-nums transition-colors duration-state-change">2</button>
+          <button type="button" class="px-gutter-sm py-0.5 rounded-sm text-muted hover:text-frost hover:bg-slate/50 font-mono text-mono-sm tabular-nums transition-colors duration-state-change">3</button>
+        </nav>
+
+        <div class="h-3.5 w-px bg-outline-variant/80"></div>
+
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Task Switcher</span>
+      </div>
+
+      <div class="flex items-center">
+        <button type="button" class="px-gutter-md py-gutter-xs rounded-sm hover:bg-slate/60 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-blue">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost tabular-nums">Sun 13 Dec · 14:28</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" aria-label="Network and quick settings" class="inline-flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-frost hover:bg-slate/70 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px] text-frost" aria-hidden="true">wifi</span>
+          <span class="material-symbols-outlined text-[16px] text-frost" aria-hidden="true">volume_up</span>
+          <span class="inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px] text-accent-blue" aria-hidden="true">battery_charging_full</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-frost tabular-nums">94%</span>
+          </span>
+        </button>
+
+        <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-7 h-7 rounded-sm text-frost hover:bg-slate/70 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-accent-blue"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Task Switcher Overlay -->
+    <main class="relative z-20 flex-1 w-full px-gutter-xl py-gutter-lg flex items-center justify-center">
+
+      <section aria-label="Task Switcher" class="animate-switcher-enter w-full max-w-[920px] rounded-lg bg-graphite/85 backdrop-blur-2xl border border-accent-blue/35 shadow-2xl p-gutter-xl flex flex-col gap-gutter-lg">
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <h1 data-design-text-token="title-md" class="font-title text-title-md text-frost">Switch window</h1>
+            <span id="ts-window-count" data-design-text-token="mono-sm" class="px-gutter-sm py-0.5 rounded-sm bg-obsidian/60 border border-outline-variant/60 font-mono text-mono-sm text-muted tabular-nums">Workspace 1 · 4 open</span>
+          </div>
+
+          <div class="hidden sm:flex items-center gap-gutter-xs">
+            <button type="button" id="ts-cycle-btn" class="px-gutter-sm py-0.5 rounded-sm bg-obsidian/60 border border-outline-variant/60 hover:border-accent-blue/50 hover:text-frost font-mono text-mono-sm text-muted transition-colors duration-state-change">Alt+Tab</button>
+            <span data-design-text-token="mono-sm" class="px-gutter-sm py-0.5 rounded-sm bg-obsidian/60 border border-outline-variant/60 font-mono text-mono-sm text-muted">Enter</span>
+            <span data-design-text-token="mono-sm" class="px-gutter-sm py-0.5 rounded-sm bg-obsidian/60 border border-outline-variant/60 font-mono text-mono-sm text-muted">Esc</span>
+          </div>
+        </div>
+
+        <!-- 4-Card Live Window Preview Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+
+          <!-- Card 1: Files (Focused) -->
+          <button type="button" aria-current="true" style="animation-delay: 0ms;" class="ts-card animate-card-enter rounded-md bg-slate/85 border border-accent-blue/60 p-gutter-md shadow-xl flex flex-col gap-gutter-md text-left scale-[1.02] hover:-translate-y-0.5 transition-[transform,background-color,border-color,box-shadow,opacity] duration-state-change ease-state-change">
+            <!-- Mini Window Preview -->
+            <div class="w-full h-28 rounded-sm bg-obsidian/70 border border-outline-variant/70 overflow-hidden flex flex-col">
+              <div class="h-4 px-2 bg-graphite/90 border-b border-outline-variant/60 flex items-center justify-between">
+                <span class="w-8 h-1 rounded-full bg-accent-blue/60"></span>
+                <span class="w-3 h-1 rounded-full bg-muted/50"></span>
+              </div>
+              <div class="flex-1 grid grid-cols-[44px_1fr]">
+                <div class="bg-surface-container-low/80 border-r border-outline-variant/50 p-1.5 flex flex-col gap-1">
+                  <span class="w-full h-1.5 rounded-full bg-slate"></span>
+                  <span class="w-3/4 h-1.5 rounded-full bg-slate/60"></span>
+                  <span class="w-full h-1.5 rounded-full bg-accent-blue/50"></span>
+                </div>
+                <div class="p-2 grid grid-cols-3 gap-1.5">
+                  <span class="rounded-sm bg-slate/80 border border-accent-blue/40"></span>
+                  <span class="rounded-sm bg-surface-container-low"></span>
+                  <span class="rounded-sm bg-surface-container-low"></span>
+                  <span class="rounded-sm bg-surface-container-low"></span>
+                  <span class="rounded-sm bg-surface-container-low"></span>
+                  <span class="rounded-sm bg-surface-container-low"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] text-accent-blue" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">folder_open</span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Files</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted">vector-core</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Card 2: Vector Core Telemetry -->
+          <button type="button" aria-current="false" style="animation-delay: 35ms;" class="ts-card animate-card-enter rounded-md bg-surface-container-low/75 border border-outline-variant/70 hover:bg-slate/65 hover:border-outline hover:-translate-y-0.5 p-gutter-md flex flex-col gap-gutter-md text-left transition-[transform,background-color,border-color,box-shadow,opacity] duration-state-change ease-state-change">
+            <div class="w-full h-28 rounded-sm bg-obsidian/70 border border-outline-variant/60 overflow-hidden flex flex-col">
+              <div class="h-4 px-2 bg-surface-container-low border-b border-outline-variant/50 flex items-center justify-between">
+                <span class="w-10 h-1 rounded-full bg-muted/50"></span>
+                <span class="w-3 h-1 rounded-full bg-muted/40"></span>
+              </div>
+              <div class="p-2 flex flex-col gap-2">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div class="h-8 rounded-sm bg-graphite/80 border border-outline-variant/40"></div>
+                  <div class="h-8 rounded-sm bg-graphite/80 border border-outline-variant/40"></div>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-graphite">
+                  <div class="h-full w-1/4 rounded-full bg-accent-blue/70"></div>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-graphite">
+                  <div class="h-full w-1/3 rounded-full bg-accent-blue/70"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] text-frost" aria-hidden="true">terminal</span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Telemetry</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted">vector-core</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Card 3: V-Code -->
+          <button type="button" aria-current="false" style="animation-delay: 70ms;" class="ts-card animate-card-enter rounded-md bg-surface-container-low/75 border border-outline-variant/70 hover:bg-slate/65 hover:border-outline hover:-translate-y-0.5 p-gutter-md flex flex-col gap-gutter-md text-left transition-[transform,background-color,border-color,box-shadow,opacity] duration-state-change ease-state-change">
+            <div class="w-full h-28 rounded-sm bg-obsidian/70 border border-outline-variant/60 overflow-hidden flex flex-col">
+              <div class="h-4 px-2 bg-surface-container-low border-b border-outline-variant/50 flex items-center justify-between">
+                <span class="w-12 h-1 rounded-full bg-muted/50"></span>
+                <span class="w-3 h-1 rounded-full bg-muted/40"></span>
+              </div>
+              <div class="p-2 flex flex-col gap-1.5">
+                <span class="w-2/3 h-1.5 rounded-full bg-accent-blue/60"></span>
+                <span class="w-5/6 h-1.5 rounded-full bg-slate"></span>
+                <span class="w-1/2 h-1.5 rounded-full bg-slate/80"></span>
+                <span class="w-3/4 h-1.5 rounded-full bg-slate"></span>
+                <span class="w-2/5 h-1.5 rounded-full bg-accent-blue/40"></span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] text-frost" aria-hidden="true">code</span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">V-Code</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted">compositor.rs</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Card 4: System Settings -->
+          <button type="button" aria-current="false" style="animation-delay: 105ms;" class="ts-card animate-card-enter rounded-md bg-surface-container-low/75 border border-outline-variant/70 hover:bg-slate/65 hover:border-outline hover:-translate-y-0.5 p-gutter-md flex flex-col gap-gutter-md text-left transition-[transform,background-color,border-color,box-shadow,opacity] duration-state-change ease-state-change">
+            <div class="w-full h-28 rounded-sm bg-obsidian/70 border border-outline-variant/60 overflow-hidden flex flex-col">
+              <div class="h-4 px-2 bg-surface-container-low border-b border-outline-variant/50 flex items-center justify-between">
+                <span class="w-9 h-1 rounded-full bg-muted/50"></span>
+                <span class="w-3 h-1 rounded-full bg-muted/40"></span>
+              </div>
+              <div class="flex-1 grid grid-cols-[44px_1fr]">
+                <div class="bg-surface-container-low/80 border-r border-outline-variant/50 p-1.5 flex flex-col gap-1">
+                  <span class="w-full h-1.5 rounded-full bg-accent-blue/50"></span>
+                  <span class="w-full h-1.5 rounded-full bg-slate/70"></span>
+                  <span class="w-3/4 h-1.5 rounded-full bg-slate/60"></span>
+                </div>
+                <div class="p-2 flex flex-col gap-1.5">
+                  <div class="h-5 rounded-sm bg-graphite/80 border border-outline-variant/40"></div>
+                  <div class="h-5 rounded-sm bg-graphite/80 border border-outline-variant/40"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] text-frost" aria-hidden="true">tune</span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Settings</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted">Appearance</span>
+              </div>
+            </div>
+          </button>
+
+        </div>
+
+        <!-- Bottom Workspace Strip -->
+        <footer class="border-t border-outline-variant/60 pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <span class="px-gutter-sm py-1 rounded-sm bg-slate text-frost border border-accent-blue/40 font-mono text-mono-sm tabular-nums">Workspace 1 · 4 windows</span>
+            <span class="px-gutter-sm py-1 rounded-sm bg-obsidian/50 text-muted border border-outline-variant/50 font-mono text-mono-sm tabular-nums">Workspace 2 · 1 window</span>
+            <span class="px-gutter-sm py-1 rounded-sm bg-obsidian/50 text-muted border border-outline-variant/50 font-mono text-mono-sm tabular-nums">Workspace 3 · Empty</span>
+          </div>
+
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted">Press Q to close selected</span>
+        </footer>
+      </section>
+
+    </main>
+
+    <!-- Floating Translucent Application Dock -->
+    <div class="relative z-30 w-full pb-3 flex justify-center pointer-events-none">
+      <nav aria-label="Application dock" class="pointer-events-auto bg-graphite/80 backdrop-blur-2xl border border-outline-variant/80 rounded-lg px-gutter-md py-gutter-sm shadow-2xl flex items-center gap-gutter-sm">
+        <button type="button" aria-label="Application launcher" class="group relative w-11 h-11 rounded bg-slate/50 hover:bg-slate border border-outline-variant/50 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">apps</span>
+        </button>
+
+        <button type="button" aria-label="Files" class="group relative w-11 h-11 rounded bg-slate/90 border border-accent-blue/40 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[22px] text-accent-blue" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">folder_open</span>
+          <span class="absolute -bottom-1 w-1.5 h-1.5 rounded-full bg-accent-blue"></span>
+        </button>
+
+        <button type="button" aria-label="Terminal" class="group relative w-11 h-11 rounded bg-slate/45 hover:bg-slate border border-outline-variant/40 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">terminal</span>
+          <span class="absolute -bottom-1 w-1.5 h-1.5 rounded-full bg-muted"></span>
+        </button>
+
+        <button type="button" aria-label="Code editor" class="group relative w-11 h-11 rounded bg-slate/45 hover:bg-slate border border-outline-variant/40 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">code</span>
+          <span class="absolute -bottom-1 w-1.5 h-1.5 rounded-full bg-muted"></span>
+        </button>
+
+        <button type="button" aria-label="Web browser" class="group relative w-11 h-11 rounded bg-slate/45 hover:bg-slate border border-outline-variant/40 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">public</span>
+        </button>
+
+        <button type="button" aria-label="System settings" class="group relative w-11 h-11 rounded bg-slate/45 hover:bg-slate border border-outline-variant/40 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">tune</span>
+          <span class="absolute -bottom-1 w-1.5 h-1.5 rounded-full bg-muted"></span>
+        </button>
+
+        <div class="w-px h-7 bg-outline-variant/70 mx-gutter-xs"></div>
+
+        <button type="button" aria-label="Trash" class="group relative w-11 h-11 rounded bg-transparent hover:bg-slate/60 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[21px] text-muted group-hover:text-frost" aria-hidden="true">delete</span>
+        </button>
+      </nav>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var countEl = document.getElementById('ts-window-count');
+      var cycleBtn = document.getElementById('ts-cycle-btn');
+
+      function getCards() {
+        return Array.prototype.slice.call(document.querySelectorAll('.ts-card:not([hidden])'));
+      }
+
+      function selectCard(target) {
+        var cards = getCards();
+        cards.forEach(function (c) {
+          var isCurrent = c === target;
+          c.setAttribute('aria-current', String(isCurrent));
+          if (isCurrent) {
+            c.classList.remove('bg-surface-container-low/75', 'border-outline-variant/70');
+            c.classList.add('bg-slate/85', 'border-accent-blue/60', 'shadow-xl', 'scale-[1.02]');
+          } else {
+            c.classList.remove('bg-slate/85', 'border-accent-blue/60', 'shadow-xl', 'scale-[1.02]');
+            c.classList.add('bg-surface-container-low/75', 'border-outline-variant/70');
+          }
+        });
+      }
+
+      function cycleSelection(step) {
+        var cards = getCards();
+        if (!cards.length) return;
+        var currentIndex = cards.findIndex(function (c) {
+          return c.getAttribute('aria-current') === 'true';
+        });
+        var nextIndex = (currentIndex + step + cards.length) % cards.length;
+        selectCard(cards[nextIndex]);
+      }
+
+      getCards().forEach(function (card) {
+        card.addEventListener('click', function () {
+          selectCard(card);
+        });
+      });
+
+      if (cycleBtn) {
+        cycleBtn.addEventListener('click', function () {
+          cycleSelection(1);
+        });
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'Tab') {
+          e.preventDefault();
+          cycleSelection(e.shiftKey ? -1 : 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          cycleSelection(-1);
+        } else if (e.key === 'q' || e.key === 'Q') {
+          var cards = getCards();
+          if (cards.length <= 1) return;
+          var active = cards.find(function (c) {
+            return c.getAttribute('aria-current') === 'true';
+          });
+          if (active) {
+            active.classList.add('ts-card-closing');
+            setTimeout(function () {
+              active.hidden = true;
+              var remaining = getCards();
+              if (remaining.length) selectCard(remaining[0]);
+              if (countEl) countEl.textContent = 'Workspace 1 · ' + remaining.length + ' open';
+            }, 150);
+          }
+        }
+      });
+    })();
+  </script>
+
+
+
+</body></html>

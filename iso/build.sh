@@ -11,7 +11,16 @@ install -D -m 644 ../config/vector-core.toml config/includes.chroot_after_packag
 
 fondos=config/includes.chroot_after_packages/usr/share/backgrounds/vos
 mkdir -p "$fondos"
-rsvg-convert -o "$fondos/fondo.png" fondo.svg
+bash diseno.sh
+
+tema=config/includes.chroot_after_packages/usr/share/plymouth/themes/vos
+marca=config/includes.chroot_after_packages/etc/calamares/branding/vos
+mkdir -p "$tema" "$marca"
+cp "$fondos/fondo.png" "$tema/fondo.png"
+rsvg-convert -o "$tema/logo.png" logo.svg
+rsvg-convert -o "$tema/punto.png" punto.svg
+rsvg-convert -o "$tema/campo.png" campo.svg
+cp "$tema/logo.png" "$marca/logo.png"
 
 # Windows no guarda el permiso de ejecucion, asi que se pone aca.
 chmod +x auto/config config/hooks/normal/*.hook.chroot \

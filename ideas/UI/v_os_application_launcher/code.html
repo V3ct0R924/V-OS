@@ -1,0 +1,472 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V-OS — Application Launcher</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'obsidian': '#101216',
+        'graphite': '#1B2028',
+        'slate': '#29313D',
+        'frost': '#DCE3EB',
+        'muted': '#8995A5',
+        'accent-blue': '#6C9DCE',
+        'primary': '#6C9DCE',
+        'on-primary': '#001D34',
+        'primary-container': '#094A76',
+        'on-primary-container': '#CFE5FF',
+        'surface': '#101216',
+        'surface-container-low': '#171C24',
+        'surface-container': '#1B2028',
+        'surface-container-high': '#29313D',
+        'surface-container-highest': '#37485B',
+        'on-surface': '#DCE3EB',
+        'on-surface-variant': '#8995A5',
+        'outline': '#5A5F68',
+        'outline-variant': '#2C3139',
+        'error': '#FF897D',
+        'on-error': '#410002',
+        'success': '#6EE7B7',
+        'on-success': '#022C22',
+        'warning': '#F4BD6A',
+        'on-warning': '#291800',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'window-enter': '200ms',
+        'window-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'window-enter': '0ms',
+        'window-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'window-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'window-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-obsidian text-frost font-body antialiased">
+
+  <!-- Desktop Shell Root -->
+  <div class="min-h-[1024px] w-full relative overflow-hidden bg-obsidian flex flex-col justify-between select-none" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Wallpaper -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBVX_e1phKr6_4hgJQJjbl_YW6mM969uUZoFuVv4jwETqiesp5QBJjQxUy83g8srDpyuLn8vxpgJGRjrmkdRXVUxbCBMziBhXQX4-BgeW7n64rRXeb3-4Ozeuod9V4-Lo-gFmiFYaS6iHIVVWnH9aedX89F3I-khEis00OQVmFHApa8oX_ivB-WX_TAGc-AFLrDvJzfPOfZHSe4fXzDRGjP73EdcEs_S6HXdjapOogL5c--7cXWRwN25IaQ-CJ7AoR6ZutuzYKM6CBp5v8v" alt class="absolute inset-0 w-full h-full object-cover opacity-85 pointer-events-none">
+    <div class="absolute inset-0 bg-obsidian/40 backdrop-blur-sm pointer-events-none"></div>
+
+    <!-- Minimal Top Panel -->
+    <header class="relative z-30 h-9 w-full bg-graphite/80 backdrop-blur-xl border-b border-outline-variant/70 px-gutter-lg flex items-center justify-between">
+      <div class="flex items-center gap-gutter-md">
+        <button type="button" aria-pressed="true" aria-label="Close V-OS application launcher" class="inline-flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm bg-slate border border-accent-blue/40 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-blue">
+          <svg class="w-4 h-4 text-accent-blue" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 5L12 19L20 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M8.5 5L12 11.5L15.5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"></path>
+          </svg>
+          <span data-design-text-token="label-lg" class="font-headline text-label-lg text-frost tracking-tight">V-OS</span>
+        </button>
+
+        <div class="h-3.5 w-px bg-outline-variant/80"></div>
+
+        <nav aria-label="Workspaces" class="flex items-center gap-gutter-xs">
+          <button type="button" aria-current="page" class="px-gutter-sm py-0.5 rounded-sm bg-slate text-frost border border-accent-blue/40 font-mono text-mono-sm tabular-nums transition-colors duration-state-change">1</button>
+          <button type="button" class="px-gutter-sm py-0.5 rounded-sm text-muted hover:text-frost hover:bg-slate/50 font-mono text-mono-sm tabular-nums transition-colors duration-state-change">2</button>
+          <button type="button" class="px-gutter-sm py-0.5 rounded-sm text-muted hover:text-frost hover:bg-slate/50 font-mono text-mono-sm tabular-nums transition-colors duration-state-change">3</button>
+        </nav>
+
+        <div class="h-3.5 w-px bg-outline-variant/80"></div>
+
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Launcher</span>
+      </div>
+
+      <div class="flex items-center">
+        <button type="button" class="px-gutter-md py-gutter-xs rounded-sm hover:bg-slate/60 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-blue">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost tabular-nums">Sun 13 Dec · 14:28</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" aria-label="Network and quick settings" class="inline-flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-frost hover:bg-slate/70 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px] text-frost" aria-hidden="true">wifi</span>
+          <span class="material-symbols-outlined text-[16px] text-frost" aria-hidden="true">volume_up</span>
+          <span class="inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px] text-accent-blue" aria-hidden="true">battery_charging_full</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-frost tabular-nums">94%</span>
+          </span>
+        </button>
+
+        <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-7 h-7 rounded-sm text-frost hover:bg-slate/70 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-accent-blue"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Launcher Overlay Area -->
+    <main class="relative z-20 flex-1 w-full px-gutter-xl py-gutter-lg flex items-center justify-center">
+
+      <section aria-label="Application Launcher" class="w-full max-w-[780px] rounded-lg bg-graphite/82 backdrop-blur-2xl border border-accent-blue/35 shadow-2xl overflow-hidden flex flex-col">
+        <!-- Search Bar -->
+        <div class="p-gutter-lg border-b border-outline-variant/70 bg-surface-container-low/55">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center w-full">
+            <span class="sr-only">Search applications</span>
+            <span class="material-symbols-outlined text-[20px] text-accent-blue absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+            <input id="launcher-search" type="search" placeholder="Search applications, packages, or commands..." class="w-full rounded-md bg-obsidian/65 border border-outline-variant/80 pl-11 pr-20 py-gutter-md font-body text-body-md text-frost placeholder:text-muted focus:outline-none focus:border-accent-blue focus:ring-1 focus:ring-accent-blue transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm" class="absolute right-3 px-gutter-sm py-0.5 rounded-sm bg-slate/80 border border-outline-variant/70 font-mono text-mono-sm text-muted pointer-events-none">Super</span>
+          </label>
+        </div>
+
+        <!-- Favorites & Recently Used -->
+        <div class="px-gutter-lg py-gutter-md border-b border-outline-variant/60 grid grid-cols-1 md:grid-cols-2 gap-gutter-lg bg-surface-container-low/30">
+          <!-- Favorites -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted uppercase tracking-wider">Favorites</span>
+            <div class="grid grid-cols-4 gap-gutter-sm">
+              <button type="button" class="rounded bg-surface-container-low/70 border border-outline-variant/60 hover:bg-slate/80 hover:border-accent-blue/40 p-gutter-sm flex flex-col items-center gap-1.5 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[22px] text-accent-blue" aria-hidden="true">terminal</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-frost">Terminal</span>
+              </button>
+              <button type="button" class="rounded bg-surface-container-low/70 border border-outline-variant/60 hover:bg-slate/80 hover:border-accent-blue/40 p-gutter-sm flex flex-col items-center gap-1.5 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">folder_open</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-frost">Files</span>
+              </button>
+              <button type="button" class="rounded bg-surface-container-low/70 border border-outline-variant/60 hover:bg-slate/80 hover:border-accent-blue/40 p-gutter-sm flex flex-col items-center gap-1.5 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">code</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-frost">V-Code</span>
+              </button>
+              <button type="button" class="rounded bg-surface-container-low/70 border border-outline-variant/60 hover:bg-slate/80 hover:border-accent-blue/40 p-gutter-sm flex flex-col items-center gap-1.5 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">public</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-frost">Browser</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recently Used -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted uppercase tracking-wider">Recently used</span>
+            <div class="flex flex-col gap-1">
+              <button type="button" class="w-full rounded px-gutter-sm py-1.5 hover:bg-slate/65 flex items-center justify-between text-left transition-colors duration-state-change">
+                <span class="inline-flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-accent-blue" aria-hidden="true">monitoring</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Vector Monitor</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted tabular-nums">4m ago</span>
+              </button>
+              <button type="button" class="w-full rounded px-gutter-sm py-1.5 hover:bg-slate/65 flex items-center justify-between text-left transition-colors duration-state-change">
+                <span class="inline-flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-frost" aria-hidden="true">tune</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">System Settings</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted tabular-nums">18m ago</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Categorized Applications Grid -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-md">
+          <!-- Category Tabs -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div role="tablist" aria-label="Application categories" class="flex flex-wrap items-center gap-gutter-xs">
+              <button type="button" data-category="all" aria-selected="true" class="launcher-cat px-gutter-md py-1 rounded-full bg-slate text-frost border border-accent-blue/40 font-label text-label-sm transition-colors duration-state-change">All</button>
+              <button type="button" data-category="system" aria-selected="false" class="launcher-cat px-gutter-md py-1 rounded-full text-muted hover:text-frost hover:bg-slate/50 font-label text-label-sm transition-colors duration-state-change">System</button>
+              <button type="button" data-category="development" aria-selected="false" class="launcher-cat px-gutter-md py-1 rounded-full text-muted hover:text-frost hover:bg-slate/50 font-label text-label-sm transition-colors duration-state-change">Development</button>
+              <button type="button" data-category="internet" aria-selected="false" class="launcher-cat px-gutter-md py-1 rounded-full text-muted hover:text-frost hover:bg-slate/50 font-label text-label-sm transition-colors duration-state-change">Internet</button>
+              <button type="button" data-category="utilities" aria-selected="false" class="launcher-cat px-gutter-md py-1 rounded-full text-muted hover:text-frost hover:bg-slate/50 font-label text-label-sm transition-colors duration-state-change">Utilities</button>
+            </div>
+            <span id="launcher-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted tabular-nums">15 apps</span>
+          </div>
+
+          <!-- Clean Icon Grid -->
+          <div id="launcher-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-gutter-sm">
+            <button type="button" data-cat="system" data-name="terminal" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-accent-blue" aria-hidden="true">terminal</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Terminal</span>
+            </button>
+
+            <button type="button" data-cat="system" data-name="files" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">folder_open</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Files</span>
+            </button>
+
+            <button type="button" data-cat="development" data-name="v-code" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-accent-blue" aria-hidden="true">code</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">V-Code</span>
+            </button>
+
+            <button type="button" data-cat="internet" data-name="browser" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">public</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Browser</span>
+            </button>
+
+            <button type="button" data-cat="system" data-name="system settings" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">tune</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Settings</span>
+            </button>
+
+            <button type="button" data-cat="system" data-name="vector monitor" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-accent-blue" aria-hidden="true">monitoring</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Monitor</span>
+            </button>
+
+            <button type="button" data-cat="development" data-name="git client" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">commit</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Git Client</span>
+            </button>
+
+            <button type="button" data-cat="development" data-name="containers" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">deployed_code</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Containers</span>
+            </button>
+
+            <button type="button" data-cat="utilities" data-name="notes" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">edit_note</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Notes</span>
+            </button>
+
+            <button type="button" data-cat="utilities" data-name="calculator" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">calculate</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Calculator</span>
+            </button>
+
+            <button type="button" data-cat="utilities" data-name="screenshot" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">screenshot_monitor</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Capture</span>
+            </button>
+
+            <button type="button" data-cat="utilities" data-name="archive" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">folder_zip</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Archive</span>
+            </button>
+
+            <button type="button" data-cat="utilities" data-name="image viewer" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">image</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Gallery</span>
+            </button>
+
+            <button type="button" data-cat="system" data-name="package hub" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">package_2</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Packages</span>
+            </button>
+
+            <button type="button" data-cat="internet" data-name="ssh manager" class="app-tile rounded-md bg-surface-container-low/45 border border-transparent hover:bg-slate/75 hover:border-outline-variant/70 p-gutter-md flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change">
+              <div class="w-10 h-10 rounded bg-obsidian/60 border border-outline-variant/60 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px] text-accent-blue" aria-hidden="true">dns</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">SSH Hosts</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Launcher Footer -->
+        <footer class="px-gutter-lg py-gutter-sm bg-surface-container-low/65 border-t border-outline-variant/70 flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-6 h-6 rounded-full bg-slate border border-accent-blue/40 flex items-center justify-center">
+              <span class="font-label text-label-sm text-frost" aria-hidden="true">K</span>
+            </div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-frost">Kieran Vance</span>
+            <span data-design-text-token="mono-sm" class="hidden sm:inline font-mono text-mono-sm text-muted">· kieran@v-workstation</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" aria-label="Lock screen" class="w-7 h-7 rounded-sm text-muted hover:text-frost hover:bg-slate/60 inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span>
+            </button>
+            <button type="button" aria-label="Sleep" class="w-7 h-7 rounded-sm text-muted hover:text-frost hover:bg-slate/60 inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bedtime</span>
+            </button>
+            <button type="button" aria-label="Shut down" class="w-7 h-7 rounded-sm text-muted hover:text-error hover:bg-slate/60 inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">power_settings_new</span>
+            </button>
+          </div>
+        </footer>
+      </section>
+
+    </main>
+
+    <!-- Floating Translucent Application Dock -->
+    <div class="relative z-30 w-full pb-3 flex justify-center pointer-events-none">
+      <nav aria-label="Application dock" class="pointer-events-auto bg-graphite/80 backdrop-blur-2xl border border-outline-variant/80 rounded-lg px-gutter-md py-gutter-sm shadow-2xl flex items-center gap-gutter-sm">
+        <!-- App Launcher (Active) -->
+        <button type="button" aria-label="Application launcher" class="group relative w-11 h-11 rounded bg-slate/90 border border-accent-blue/40 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[22px] text-accent-blue" aria-hidden="true">apps</span>
+          <span class="absolute -bottom-1 w-1.5 h-1.5 rounded-full bg-accent-blue"></span>
+        </button>
+
+        <button type="button" aria-label="Files" class="group relative w-11 h-11 rounded bg-slate/45 hover:bg-slate border border-outline-variant/40 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">folder_open</span>
+          <span class="absolute -bottom-1 w-1.5 h-1.5 rounded-full bg-muted"></span>
+        </button>
+
+        <button type="button" aria-label="Terminal" class="group relative w-11 h-11 rounded bg-slate/45 hover:bg-slate border border-outline-variant/40 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">terminal</span>
+          <span class="absolute -bottom-1 w-1.5 h-1.5 rounded-full bg-muted"></span>
+        </button>
+
+        <button type="button" aria-label="Code editor" class="group relative w-11 h-11 rounded bg-slate/45 hover:bg-slate border border-outline-variant/40 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">code</span>
+        </button>
+
+        <button type="button" aria-label="Web browser" class="group relative w-11 h-11 rounded bg-slate/45 hover:bg-slate border border-outline-variant/40 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">public</span>
+        </button>
+
+        <button type="button" aria-label="System settings" class="group relative w-11 h-11 rounded bg-slate/45 hover:bg-slate border border-outline-variant/40 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[22px] text-frost" aria-hidden="true">tune</span>
+        </button>
+
+        <div class="w-px h-7 bg-outline-variant/70 mx-gutter-xs"></div>
+
+        <button type="button" aria-label="Trash" class="group relative w-11 h-11 rounded bg-transparent hover:bg-slate/60 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[21px] text-muted group-hover:text-frost" aria-hidden="true">delete</span>
+        </button>
+      </nav>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var searchInput = document.getElementById('launcher-search');
+      var catButtons = document.querySelectorAll('.launcher-cat');
+      var tiles = document.querySelectorAll('.app-tile');
+      var countEl = document.getElementById('launcher-count');
+      var activeCategory = 'all';
+
+      function applyFilter() {
+        var query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        var visible = 0;
+        tiles.forEach(function (tile) {
+          var cat = tile.getAttribute('data-cat');
+          var name = tile.getAttribute('data-name') || '';
+          var matchesCat = activeCategory === 'all' || cat === activeCategory;
+          var matchesQuery = !query || name.indexOf(query) !== -1;
+          var show = matchesCat && matchesQuery;
+          tile.hidden = !show;
+          if (show) visible += 1;
+        });
+        if (countEl) {
+          countEl.textContent = visible + (visible === 1 ? ' app' : ' apps');
+        }
+      }
+
+      catButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCategory = btn.getAttribute('data-category') || 'all';
+          catButtons.forEach(function (b) {
+            var isCurrent = b === btn;
+            b.setAttribute('aria-selected', String(isCurrent));
+            if (isCurrent) {
+              b.classList.add('bg-slate', 'text-frost', 'border', 'border-accent-blue/40');
+              b.classList.remove('text-muted');
+            } else {
+              b.classList.remove('bg-slate', 'text-frost', 'border', 'border-accent-blue/40');
+              b.classList.add('text-muted');
+            }
+          });
+          applyFilter();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilter);
+      }
+    })();
+  </script>
+
+
+
+</body></html>

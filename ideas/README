@@ -1,0 +1,6 @@
+# Modulos pensados para V-OS:
+
+V-Guard: Verifica hashes/firmas de archivos críticos del sistema (apoyado en debsums o manifiestos propios) y bloquea o alerta cambios inesperados.
+V-Validator: Valida configuraciones (/etc, repos apt, Flatpak, pantalla/drivers) y dependencias del sistema antes y después de actualizar.
+V-Diagnostics: Corre el chequeo de salud general (systemd, journalctl, espacio, GPU, memoria) y devuelve causas probables de fallos.
+V-CoreCheck: Módulo dedicado únicamente a Vector Core y sus dependencias, aislado para poder actualizarlo sin tocar el resto del SO.

@@ -1,0 +1,58 @@
+Window.SetBackgroundTopColor(0.04, 0.05, 0.08);
+Window.SetBackgroundBottomColor(0.04, 0.05, 0.08);
+
+ancho = Window.GetWidth();
+alto = Window.GetHeight();
+
+fondo = Sprite(Image("fondo.png").Scale(ancho, alto));
+fondo.SetZ(-10);
+
+logo_img = Image("logo.png");
+logo = Sprite(logo_img);
+logo.SetX(Window.GetX() + (ancho - logo_img.GetWidth()) / 2);
+logo.SetY(Window.GetY() + alto * 0.40);
+
+punto_img = Image("punto.png");
+for (i = 0; i < 3; i++) {
+    puntos[i] = Sprite(punto_img);
+    puntos[i].SetX(Window.GetX() + ancho / 2 - 30 + i * 26);
+    puntos[i].SetY(Window.GetY() + alto * 0.62);
+}
+
+paso = 0;
+fun animar() {
+    global.paso++;
+    for (i = 0; i < 3; i++)
+        puntos[i].SetOpacity(0.25 + 0.75 * Math.Abs(Math.Sin(global.paso / 18 - i * 0.7)));
+}
+Plymouth.SetRefreshFunction(animar);
+
+# Clave de un disco cifrado: aparece un campo y un punto por cada letra.
+campo_img = Image("campo.png");
+campo = Sprite(campo_img);
+campo.SetX(Window.GetX() + (ancho - campo_img.GetWidth()) / 2);
+campo.SetY(Window.GetY() + alto * 0.70 - 17);
+campo.SetZ(-1);
+campo.SetOpacity(0);
+clave = [];
+
+fun borrar_puntos() {
+    for (i = 0; i < 16; i++)
+        if (global.clave[i]) global.clave[i].SetOpacity(0);
+}
+fun pedir_clave(texto, letras) {
+    borrar_puntos();
+    campo.SetOpacity(1);
+    visibles = Math.Min(letras, 16);
+    for (i = 0; i < visibles; i++) {
+        global.clave[i] = Sprite(punto_img);
+        global.clave[i].SetX(Window.GetX() + ancho / 2 - visibles * 8 + i * 16 + 3);
+        global.clave[i].SetY(Window.GetY() + alto * 0.70 - 5);
+    }
+}
+fun volver() {
+    borrar_puntos();
+    campo.SetOpacity(0);
+}
+Plymouth.SetDisplayPasswordFunction(pedir_clave);
+Plymouth.SetDisplayNormalFunction(volver);

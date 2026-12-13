@@ -1,14 +1,19 @@
 # V-OS
 
 Distro basada en Debian 13 con KDE Plasma, mas `vector-core`, un monitor escrito en Rust.
-Version 0.1: la ISO todavia no se construyo ni se probo.
+Version 0.1: la ISO todavia no se probo.
 
 ## Que trae la ISO
 
 - KDE Plasma en espanol, teclado latinoamericano y hora de Argentina.
-- Nombre y fondo de V-OS.
+- El diseno de `ideas/UI`: colores, fuentes, barra, dock, terminal, arranque e inicio de sesion.
+- Los 4 fondos de `ideas/V-os Wallpapers` (la carpeta `ideas` se usa al construir).
+- Instalador Calamares con el nombre de V-OS.
+- Programar: Python, Rust, C/C++, Git, Kate y Konsole. Diseno: Blender.
+- Actualizaciones de seguridad automaticas y Flathub en la tienda de apps.
+- Codecs de audio y video, y VLC.
 - `vector-core` funcionando como servicio.
-- Instalador Calamares (con la apariencia de Debian, por ahora).
+- "Instalar driver NVIDIA": se usa despues de instalar V-OS.
 - "Diagnostico de V-OS": junta los errores en `vos-diagnostico.txt`.
 
 ## Construir la ISO en GitHub

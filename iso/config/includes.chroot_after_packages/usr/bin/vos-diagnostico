@@ -12,7 +12,11 @@ seccion() {
     seccion "Sistema" cat /etc/os-release
     seccion "Kernel" uname -r
     seccion "Arranque" cat /proc/cmdline
+    seccion "Sesion grafica" printenv XDG_SESSION_TYPE
     seccion "Hardware PCI" lspci -nnk
+    seccion "NVIDIA" nvidia-smi
+    seccion "Secure Boot" mokutil --sb-state
+    seccion "Flatpak" flatpak remotes
     seccion "USB" lsusb
     seccion "Memoria" free -h
     seccion "Discos" df -h

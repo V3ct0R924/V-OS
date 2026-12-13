@@ -7,5 +7,5 @@ lb config noauto \
   --binary-images iso-hybrid \
   --debian-installer none \
   --iso-volume "V-OS" \
-  --bootappend-live "boot=live components hostname=vos locales=es_AR.UTF-8 keyboard-layouts=latam timezone=America/Argentina/Buenos_Aires" \
+  --bootappend-live "boot=live components quiet splash hostname=vos locales=es_AR.UTF-8 keyboard-layouts=latam timezone=America/Argentina/Buenos_Aires" \
   "$@"

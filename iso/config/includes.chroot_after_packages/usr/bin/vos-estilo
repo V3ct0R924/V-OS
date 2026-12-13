@@ -22,6 +22,6 @@ until dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell 
 done
 sleep 5
 
-plasma-apply-colorscheme BreezeDark
+plasma-apply-colorscheme VOS
 /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons vos
 aplicar && : > "$marca"

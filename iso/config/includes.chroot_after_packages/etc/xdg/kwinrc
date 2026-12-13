@@ -4,3 +4,7 @@ blurEnabled=true
 [Effect-blur]
 BlurStrength=12
 NoiseStrength=2
+
+[Desktops]
+Number=3
+Rows=1

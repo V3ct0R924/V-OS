@@ -1,0 +1,28 @@
+#!/bin/bash
+# Instala el driver de NVIDIA de Debian en un V-OS ya instalado en el disco.
+paquetes=(linux-headers-amd64 nvidia-kernel-dkms nvidia-driver firmware-misc-nonfree
+    libcuda1 libnvoptix1 nvidia-smi nvidia-settings)
+
+salir() {
+    printf '\n%s\n' "$1"
+    read -rp "Presiona Enter para cerrar." _
+    exit "${2:-1}"
+}
+
+if grep -qw boot=live /proc/cmdline; then
+    salir "Estas en modo live. El driver se instala cuando V-OS este en el disco."
+fi
+if ! lspci | grep -iE 'vga|3d controller' | grep -qi nvidia; then
+    salir "No se encontro una placa NVIDIA."
+fi
+if mokutil --sb-state 2>/dev/null | grep -qi 'SecureBoot enabled'; then
+    salir "Secure Boot esta activado y el driver no cargaria. Desactivalo en la BIOS y volve a abrir esto."
+fi
+
+echo "Se va a instalar el driver de NVIDIA. Hace falta internet y despues reiniciar."
+read -rp "Continuar? [s/N] " respuesta
+[[ $respuesta == [sS] ]] || salir "No se instalo nada." 0
+
+sudo apt-get update || salir "No se pudo actualizar la lista de paquetes. Revisa la conexion."
+sudo apt-get install -y "${paquetes[@]}" || salir "Fallo la instalacion. Copia el texto de arriba."
+salir "Listo. Reinicia la PC para usar el driver." 0

@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=V-OS
+Description=Inicio de sesion de V-OS
+Type=sddm-theme
+Version=0.1
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=vos
+Theme-API=2.0
+QtVersion=6

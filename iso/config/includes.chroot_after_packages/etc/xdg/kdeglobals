@@ -1,0 +1,14 @@
+[General]
+ColorScheme=VOS
+AccentColor=108,157,206
+font=Instrument Sans,10,-1,5,400,0,0,0,0,0
+menuFont=Instrument Sans,10,-1,5,400,0,0,0,0,0
+toolBarFont=Instrument Sans,10,-1,5,400,0,0,0,0,0
+smallestReadableFont=Instrument Sans,8,-1,5,400,0,0,0,0,0
+fixed=Source Code Pro,10,-1,5,400,0,0,0,0,0
+
+[Icons]
+Theme=vos
+
+[WM]
+activeFont=Red Hat Text,10,-1,5,600,0,0,0,0,0

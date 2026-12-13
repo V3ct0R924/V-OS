@@ -7,3 +7,22 @@ sed -e 's/^PRETTY_NAME=.*/PRETTY_NAME="V-OS 0.1 (base Debian 13)"/' \
     -e 's/^NAME=.*/NAME="V-OS"/' /usr/lib/os-release > /etc/os-release
 
 systemctl enable vector-core.service
+
+# Flathub, para instalar versiones nuevas de programas desde la tienda.
+flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+# Fuentes de la guia de diseno.
+fc-cache -f
+
+# Pantalla de arranque.
+plymouth-set-default-theme vos
+update-initramfs -u
+
+# Instalador con el nombre de V-OS.
+ajustes=/etc/calamares/settings.conf
+grep -q '^branding:' "$ajustes" || { echo "No se encontro branding en $ajustes"; exit 1; }
+sed -i 's/^branding:.*/branding: vos/' "$ajustes"
+for lanzador in /usr/share/applications/*install-debian*.desktop; do
+    [ -f "$lanzador" ] || continue
+    sed -i -E '/^Name(\[[^]]*\])?=/ s/Debian/V-OS/g' "$lanzador"
+done

@@ -23,7 +23,7 @@ jobs:
       - name: Construir la ISO
         run: |
           docker run --rm --privileged -v "$PWD:/vos" -w /vos/iso debian:trixie bash -c '
-            apt-get update && apt-get install -y live-build librsvg2-bin && bash build.sh
+            apt-get update && apt-get install -y live-build librsvg2-bin imagemagick curl ca-certificates && bash build.sh
           '
 
       - name: Guardar el registro de construccion

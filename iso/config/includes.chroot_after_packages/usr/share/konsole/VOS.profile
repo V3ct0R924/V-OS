@@ -1,6 +1,6 @@
 [Appearance]
 ColorScheme=VOS
-Font=JetBrains Mono,11
+Font=Source Code Pro,11
 
 [General]
 Name=V-OS
