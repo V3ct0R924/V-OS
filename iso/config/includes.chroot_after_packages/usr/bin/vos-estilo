@@ -1,0 +1,27 @@
+#!/bin/sh
+# Aplica el aspecto de V-OS la primera vez que entra cada usuario.
+# Para volver a aplicarlo: borrar ~/.config/vos-estilo-puesto y reiniciar sesion.
+marca="$HOME/.config/vos-estilo-puesto"
+[ -e "$marca" ] && exit 0
+mkdir -p "$HOME/.config"
+exec > "$HOME/vos-estilo.log" 2>&1
+set -x
+
+aplicar() {
+    dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \
+        org.kde.PlasmaShell.evaluateScript string:"$(cat /usr/share/vos/escritorio.js)"
+}
+
+# Esperar a que el escritorio este listo.
+intento=0
+until dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \
+    org.freedesktop.DBus.Peer.Ping; do
+    intento=$((intento + 1))
+    [ "$intento" -ge 30 ] && exit 1
+    sleep 2
+done
+sleep 5
+
+plasma-apply-colorscheme BreezeDark
+/usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons vos
+aplicar && : > "$marca"

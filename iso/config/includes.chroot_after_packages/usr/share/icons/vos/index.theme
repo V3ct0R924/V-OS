@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=V-OS
+Comment=Iconos de linea de V-OS
+Inherits=breeze-dark
+Directories=apps
+
+[apps]
+Size=64
+Type=Scalable
+MinSize=16
+MaxSize=512
+Context=Applications

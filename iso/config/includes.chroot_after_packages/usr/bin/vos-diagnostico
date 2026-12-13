@@ -19,6 +19,7 @@ seccion() {
     seccion "Vector Core" /usr/bin/vector-core status
     seccion "Servicio" systemctl status vector-core --no-pager
     seccion "Servicios con fallos" systemctl --failed --no-pager
+    seccion "Estilo del escritorio" cat "$HOME/vos-estilo.log"
     seccion "Errores del arranque" journalctl -b -p warning -n 300 --no-pager
 } | sed -E 's/([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}/[mac]/g' > "$salida"
 

@@ -11,3 +11,9 @@ firmware-realtek
 firmware-iwlwifi
 pciutils
 usbutils
+blender
+kate
+konsole
+git
+build-essential
+fonts-jetbrains-mono

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Fondo de V-OS
-Exec=/usr/bin/vos-fondo
+Name=Estilo de V-OS
+Exec=/usr/bin/vos-estilo
 OnlyShowIn=KDE;
 NoDisplay=true

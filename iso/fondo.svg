@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 45 1440 810">
+<defs>
+<linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#050609"/>
+<stop offset="0.6" stop-color="#141822"/>
+<stop offset="1" stop-color="#2a303c"/>
+</linearGradient>
+<linearGradient id="agua" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#1b202a"/>
+<stop offset="1" stop-color="#050609"/>
+</linearGradient>
+<radialGradient id="halo">
+<stop offset="0" stop-color="#c9d2e4" stop-opacity="0.3"/>
+<stop offset="1" stop-color="#c9d2e4" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="luna" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#eef1f8"/>
+<stop offset="1" stop-color="#8d97ab"/>
+</linearGradient>
+<filter id="niebla" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="22"/></filter>
+<filter id="leve" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<rect width="1440" height="640" fill="url(#cielo)"/>
+<g fill="#dfe4f0" opacity="0.6">
+<circle cx="130" cy="110" r="1"/><circle cx="270" cy="210" r="0.7"/><circle cx="430" cy="90" r="1.1"/><circle cx="590" cy="160" r="0.6"/><circle cx="780" cy="80" r="0.9"/><circle cx="1240" cy="120" r="1.1"/><circle cx="1340" cy="260" r="0.7"/><circle cx="80" cy="330" r="0.6"/><circle cx="1180" cy="60" r="0.6"/>
+</g>
+<circle cx="1010" cy="300" r="270" fill="url(#halo)"/>
+<circle cx="1010" cy="300" r="104" fill="url(#luna)"/>
+<path d="M0 640 L0 520 L150 455 L260 510 L400 420 L560 540 L690 500 L830 580 L960 640 Z" fill="#1c212c"/>
+<path d="M620 640 L800 545 L920 585 L1090 450 L1220 540 L1330 495 L1440 555 L1440 640 Z" fill="#171b24"/>
+<g fill="#8f9ab0" opacity="0.22" filter="url(#niebla)">
+<ellipse cx="360" cy="580" rx="420" ry="24"/><ellipse cx="1120" cy="600" rx="380" ry="20"/><ellipse cx="760" cy="385" rx="220" ry="9"/><ellipse cx="1120" cy="335" rx="180" ry="7"/>
+</g>
+<path d="M0 640 L0 590 L120 560 L300 615 L470 640 Z" fill="#0d1017"/>
+<path d="M1040 640 L1220 605 L1330 570 L1440 590 L1440 640 Z" fill="#0d1017"/>
+<rect y="640" width="1440" height="260" fill="url(#agua)"/>
+<g fill="#cfd6e6" filter="url(#leve)">
+<rect x="932" y="662" width="156" height="3" opacity="0.3"/><rect x="958" y="692" width="104" height="3" opacity="0.22"/><rect x="980" y="728" width="60" height="2" opacity="0.16"/><rect x="994" y="768" width="32" height="2" opacity="0.1"/>
+</g>
+</svg>
