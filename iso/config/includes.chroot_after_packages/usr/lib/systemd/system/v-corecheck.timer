@@ -1,0 +1,9 @@
+[Unit]
+Description=V-OS: Chequeo de Vector Core (cada dia)
+
+[Timer]
+OnBootSec=20min
+OnUnitActiveSec=1d
+
+[Install]
+WantedBy=timers.target

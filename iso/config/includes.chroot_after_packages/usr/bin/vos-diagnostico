@@ -20,6 +20,7 @@ seccion() {
     seccion "USB" lsusb
     seccion "Memoria" free -h
     seccion "Discos" df -h
+    seccion "Causas probables" /usr/bin/v-diagnostics
     seccion "Vector Core" /usr/bin/vector-core status
     seccion "Servicio" systemctl status vector-core --no-pager
     seccion "Servicios con fallos" systemctl --failed --no-pager

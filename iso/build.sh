@@ -3,11 +3,15 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-binario=../target/release/vector-core
-[ -f "$binario" ] || { echo "Falta compilar vector-core: cargo build --release"; exit 1; }
-
-install -D -m 755 "$binario" config/includes.chroot_after_packages/usr/bin/vector-core
-install -D -m 644 ../config/vector-core.toml config/includes.chroot_after_packages/etc/v-os/vector-core.toml
+destino=config/includes.chroot_after_packages
+programas=(vector-core v-guard v-validator v-diagnostics v-corecheck)
+for p in "${programas[@]}"; do
+    [ -f "../target/release/$p" ] || { echo "Falta compilar $p: cargo build --release"; exit 1; }
+    install -D -m 755 "../target/release/$p" "$destino/usr/bin/$p"
+done
+for c in vector-core.toml guard.conf validator.conf diagnostics.conf corecheck.conf; do
+    install -D -m 644 "../config/$c" "$destino/etc/v-os/$c"
+done
 
 fondos=config/includes.chroot_after_packages/usr/share/backgrounds/vos
 mkdir -p "$fondos"

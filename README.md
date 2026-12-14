@@ -12,6 +12,8 @@ Version 0.1: la ISO todavia no se probo.
 - Actualizaciones de seguridad automaticas y Flathub en la tienda de apps.
 - Codecs de audio y video, y VLC.
 - `vector-core` funcionando como servicio.
+- Modulos propios: V-Guard, V-Validator, V-Diagnostics y V-CoreCheck.
+- "Salud del sistema": corre los cuatro y explica que encontro.
 - "Instalar driver NVIDIA": se usa despues de instalar V-OS.
 - "Diagnostico de V-OS": junta los errores en `vos-diagnostico.txt`.
 
@@ -36,6 +38,26 @@ seguridad: instalar puede borrar Windows.
 cargo test
 cargo run -- status
 ```
+
+## Modulos
+
+Cada uno corre solo una vez por dia; si encuentra errores, aparece un aviso.
+
+| Orden | Que hace |
+|---|---|
+| `sudo vos-salud` | Los cuatro chequeos juntos |
+| `sudo v-diagnostics` | Servicios, registro (con causas probables), disco, memoria, video |
+| `sudo v-validator` | Repositorios, dependencias, fstab, sudo, Flathub, NVIDIA |
+| `sudo v-guard` | Archivos criticos modificados, borrados o nuevos |
+| `sudo v-guard init` | Aceptar el estado actual despues de un cambio tuyo |
+| `sudo v-corecheck` | Vector Core: programa, configuracion, bibliotecas y servicio |
+| `sudo v-corecheck update ARCHIVO` | Cambiar Vector Core, con vuelta atras automatica |
+
+V-Validator ademas anota en `/var/lib/v-os/v-validator/cambios.log` que paquetes
+cambia cada actualizacion. V-Guard avisa pero **no bloquea** cambios, y alguien con
+acceso root podria alterar tambien su referencia (se puede firmar con GPG).
+
+Las ideas originales siguen en `ideas/Modules`; los programas estan en `crates/`.
 
 ## Carpeta `_descartado`
 

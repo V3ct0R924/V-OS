@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Salud del sistema
+Comment=Revisa V-OS y muestra problemas y causas probables
+Exec=konsole --hold -e /usr/bin/vos-salud
+Icon=utilities-system-monitor
+Categories=System;

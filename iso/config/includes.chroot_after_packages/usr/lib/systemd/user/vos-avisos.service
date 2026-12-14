@@ -1,0 +1,7 @@
+[Unit]
+Description=Aviso de problemas detectados por V-OS
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/vos-avisos

@@ -8,6 +8,10 @@ sed -e 's/^PRETTY_NAME=.*/PRETTY_NAME="V-OS 0.1 (base Debian 13)"/' \
 
 systemctl enable vector-core.service
 
+# Modulos de V-OS: chequeos diarios y aviso en el escritorio.
+systemctl enable v-guard.timer v-validator.timer v-diagnostics.timer v-corecheck.timer
+systemctl --global enable vos-avisos.timer
+
 # Flathub, para instalar versiones nuevas de programas desde la tienda.
 flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 

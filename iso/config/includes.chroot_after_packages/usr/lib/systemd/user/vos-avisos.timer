@@ -1,0 +1,10 @@
+[Unit]
+Description=Revisa cada hora si hay problemas para avisar
+PartOf=graphical-session.target
+
+[Timer]
+OnActiveSec=7min
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,3 +1,10 @@
 [workspace]
 resolver = "2"
-members = ["crates/vector-core"]
+members = [
+    "crates/vector-core",
+    "crates/v-common",
+    "crates/v-guard",
+    "crates/v-validator",
+    "crates/v-diagnostics",
+    "crates/v-corecheck",
+]

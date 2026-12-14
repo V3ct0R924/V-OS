@@ -10,6 +10,8 @@ firmware-amd-graphics
 firmware-realtek
 firmware-iwlwifi
 pciutils
+libnotify-bin
+gnupg
 usbutils
 blender
 kate

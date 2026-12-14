@@ -1,0 +1,17 @@
+#!/bin/sh
+# Corre los cuatro chequeos de V-OS y muestra los resultados.
+[ "$(id -u)" -eq 0 ] || exec sudo "$0" "$@"
+
+peor=0
+for modulo in v-diagnostics v-validator v-guard v-corecheck; do
+    "${VOS_BIN:-/usr/bin}/$modulo" check
+    codigo=$?
+    [ "$codigo" -gt "$peor" ] && peor=$codigo
+    echo
+done
+case $peor in
+    0) echo "Todo en orden." ;;
+    1) echo "Hay avisos para mirar." ;;
+    *) echo "Hay errores. Los informes quedaron en /var/lib/v-os/." ;;
+esac
+exit "$peor"

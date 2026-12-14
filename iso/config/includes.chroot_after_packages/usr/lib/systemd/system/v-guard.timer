@@ -1,0 +1,9 @@
+[Unit]
+Description=V-OS: Integridad de archivos criticos (cada dia)
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1d
+
+[Install]
+WantedBy=timers.target

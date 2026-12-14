@@ -1,0 +1,22 @@
+#!/bin/sh
+# Muestra una notificacion si los chequeos automaticos encontraron errores.
+estado=${VOS_STATE_DIR:-/var/lib/v-os}/estado
+visto=${XDG_CACHE_HOME:-$HOME/.cache}/vos-avisos
+
+resumen=""
+for archivo in "$estado"/*; do
+    [ -f "$archivo" ] || continue
+    read -r errores _ < "$archivo"
+    [ "${errores:-0}" -gt 0 ] && resumen="$resumen${archivo##*/}: $errores error(es)
+"
+done
+
+[ -n "$resumen" ] || { rm -f "$visto"; exit 0; }
+# No repetir el mismo aviso cada hora. $() quita el salto de linea final.
+resumen=$(printf '%s' "$resumen")
+[ "$resumen" = "$(cat "$visto" 2>/dev/null)" ] && exit 0
+notify-send -a "V-OS" -i dialog-warning "V-OS encontro problemas" \
+    "$resumen
+Abri \"Salud del sistema\" para ver el detalle." || exit 0
+mkdir -p "${visto%/*}"
+printf '%s' "$resumen" > "$visto"
