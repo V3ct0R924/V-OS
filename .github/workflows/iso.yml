@@ -34,14 +34,6 @@ jobs:
           path: iso/build.log
           if-no-files-found: ignore
 
-      - name: Guardar la ISO
-        uses: actions/upload-artifact@v4
-        with:
-          name: v-os-iso
-          path: iso/*.iso
-          compression-level: 0
-          retention-days: 3
-
       - name: Arrancar la ISO y sacar captura
         run: |
           sudo apt-get update
@@ -53,3 +45,25 @@ jobs:
         with:
           name: captura
           path: captura.png
+
+      # La ISO pesa varios GB y la subida a veces se traba: se reintenta una vez.
+      - name: Guardar la ISO
+        id: subir
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: v-os-iso
+          path: iso/*.iso
+          compression-level: 0
+          retention-days: 3
+
+      - name: Guardar la ISO (segundo intento)
+        if: ${{ !cancelled() && steps.subir.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: v-os-iso
+          path: iso/*.iso
+          compression-level: 0
+          retention-days: 3
+          overwrite: true
