@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+[ "$1" = remove ] || exit 0
+systemctl disable v-guard.timer v-validator.timer v-diagnostics.timer
+systemctl --global disable vos-avisos.timer

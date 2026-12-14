@@ -1,0 +1,21 @@
+#!/bin/sh
+set -e
+# Nombre del sistema. ID sigue siendo "debian" para no romper herramientas.
+nombre() {
+    rm -f /etc/os-release
+    sed -e 's/^PRETTY_NAME=.*/PRETTY_NAME="V-OS 0.1 (base Debian 13)"/' \
+        -e 's/^NAME=.*/NAME="V-OS"/' /usr/lib/os-release >/etc/os-release
+}
+case "$1" in
+    configure)
+        nombre
+        fc-cache -f
+        # Pantalla de arranque. Si fallara, no debe frenar una actualizacion.
+        if command -v plymouth-set-default-theme >/dev/null; then
+            plymouth-set-default-theme vos
+        fi
+        update-initramfs -u
+        ;;
+    # Una actualizacion de Debian repone su nombre: se vuelve a poner.
+    triggered) nombre ;;
+esac

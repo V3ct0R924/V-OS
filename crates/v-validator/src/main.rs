@@ -232,6 +232,10 @@ fn main() -> Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
         Orden::Post { silencioso } => {
+            // Algunas actualizaciones llaman dos veces: la segunda no tiene nada que comparar.
+            if silencioso && !antes.exists() {
+                return Ok(ExitCode::SUCCESS);
+            }
             let viejo = fs::read_to_string(&antes)
                 .context("no hay nada guardado; primero `v-validator pre`")?;
             let cambios = diferencias(&leer_paquetes(&viejo), &leer_paquetes(&instalados()?));

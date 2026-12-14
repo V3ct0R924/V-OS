@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+[ "$1" = configure ] || exit 0
+timers="v-guard.timer v-validator.timer v-diagnostics.timer"
+if [ -z "$2" ]; then
+    # shellcheck disable=SC2086
+    systemctl enable $timers
+    systemctl --global enable vos-avisos.timer
+fi
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    # shellcheck disable=SC2086
+    [ -n "$2" ] || systemctl start $timers
+fi

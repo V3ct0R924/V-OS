@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+[ "$1" = configure ] || exit 0
+# Solo en la primera instalacion, para respetar lo que hayas desactivado.
+[ -n "$2" ] || systemctl enable vector-core.service v-corecheck.timer
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    if [ -n "$2" ]; then
+        systemctl try-restart vector-core.service
+    else
+        systemctl start vector-core.service v-corecheck.timer
+    fi
+fi

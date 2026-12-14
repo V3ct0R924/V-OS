@@ -1,26 +1,12 @@
 #!/bin/sh
 set -e
 
-# Nombre del sistema. ID sigue siendo "debian" para no romper herramientas.
-rm -f /etc/os-release
-sed -e 's/^PRETTY_NAME=.*/PRETTY_NAME="V-OS 0.1 (base Debian 13)"/' \
-    -e 's/^NAME=.*/NAME="V-OS"/' /usr/lib/os-release > /etc/os-release
-
-systemctl enable vector-core.service
-
-# Modulos de V-OS: chequeos diarios y aviso en el escritorio.
-systemctl enable v-guard.timer v-validator.timer v-diagnostics.timer v-corecheck.timer
-systemctl --global enable vos-avisos.timer
-
 # Flathub, para instalar versiones nuevas de programas desde la tienda.
 flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
-# Fuentes de la guia de diseno.
-fc-cache -f
-
-# Pantalla de arranque.
-plymouth-set-default-theme vos
-update-initramfs -u
+# V-OS: los mismos paquetes que despues se actualizan solos.
+dpkg -i /root/vos-paquetes/*.deb
+rm -rf /root/vos-paquetes
 
 # Instalador con el nombre de V-OS.
 ajustes=/etc/calamares/settings.conf

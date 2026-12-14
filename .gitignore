@@ -10,6 +10,15 @@ Cargo.lock
 Thumbs.db
 .DS_Store
 
+# Lo que se genera al armar paquetes e ISO
+dist/
+sitio/
+build/
+
+# La clave privada nunca se sube
+*.asc
+VOS-clave*
+
 # Proyecto anterior, solo queda en la PC
 _descartado/
 

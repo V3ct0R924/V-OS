@@ -6,7 +6,66 @@ on:
   workflow_dispatch:
 
 jobs:
+  paquetes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      firmado: ${{ steps.armar.outputs.firmado }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Probar y compilar
+        run: |
+          cargo test
+          cargo build --release
+
+      - name: Armar los paquetes
+        id: armar
+        env:
+          VOS_CLAVE_GPG: ${{ secrets.VOS_CLAVE_GPG }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apt-utils librsvg2-bin imagemagick python3-fonttools
+          dueno="${GITHUB_REPOSITORY_OWNER,,}"
+          export VOS_REPO_URL="https://$dueno.github.io/${GITHUB_REPOSITORY#*/}/"
+          bash paquetes/armar.sh
+          if [ -n "$VOS_CLAVE_GPG" ]; then
+            bash paquetes/repositorio.sh
+            echo "firmado=si" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Falta el secreto VOS_CLAVE_GPG: no se publican actualizaciones."
+          fi
+
+      - name: Probar la instalacion en Debian 13
+        run: docker run --rm -v "$PWD:/vos:ro" -w /vos debian:trixie bash paquetes/probar.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paquetes
+          path: dist/*.deb
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.armar.outputs.firmado == 'si'
+        with:
+          path: sitio
+
+  publicar:
+    needs: paquetes
+    if: needs.paquetes.outputs.firmado == 'si' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
+
   iso:
+    needs: [paquetes, publicar]
+    if: ${{ !cancelled() && needs.paquetes.result == 'success' && needs.publicar.result != 'failure' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -15,15 +74,15 @@ jobs:
       - name: Liberar espacio
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
 
-      - name: Probar y compilar vector-core
-        run: |
-          cargo test
-          cargo build --release
+      - uses: actions/download-artifact@v4
+        with:
+          name: paquetes
+          path: dist
 
       - name: Construir la ISO
         run: |
           docker run --rm --privileged -v "$PWD:/vos" -w /vos/iso debian:trixie bash -c '
-            apt-get update && apt-get install -y live-build librsvg2-bin imagemagick curl ca-certificates && bash build.sh
+            apt-get update && apt-get install -y live-build curl ca-certificates && bash build.sh
           '
 
       - name: Guardar el registro de construccion

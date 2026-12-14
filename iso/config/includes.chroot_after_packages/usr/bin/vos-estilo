@@ -23,5 +23,7 @@ done
 sleep 5
 
 plasma-apply-colorscheme VOS
+# KDE pone su tema por encima de los ajustes del sistema: hay que elegir el nuestro.
+plasma-apply-desktoptheme vos
 /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons vos
 aplicar && : > "$marca"

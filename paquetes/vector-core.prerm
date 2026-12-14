@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+[ "$1" = remove ] || exit 0
+systemctl disable vector-core.service v-corecheck.timer
+if [ -d /run/systemd/system ]; then
+    systemctl stop vector-core.service v-corecheck.timer
+fi

@@ -26,6 +26,31 @@ Version 0.1: la ISO todavia no se probo.
 
 Si falla, descargar `registro` o copiar el texto del paso en rojo.
 
+## Actualizaciones (se configuran una sola vez)
+
+Con esto, cada **Push** llega solo a los V-OS instalados (en el dia).
+
+1. En tu PC: doble clic en `herramientas/crear-clave.bat`.
+2. En GitHub: Settings > Secrets and variables > Actions > New repository secret.
+   Nombre `VOS_CLAVE_GPG`, valor: pegar.
+3. En GitHub: Settings > Pages > Source: **GitHub Actions**.
+4. Push (o Actions > "Construir ISO" > Run workflow).
+
+Hacelo **antes de instalar V-OS en el disco**: una ISO armada sin la clave no sabe
+donde buscar actualizaciones.
+
+- Guarda una copia de la clave. Si se pierde, los V-OS instalados dejan de aceptar
+  actualizaciones nuevas.
+- Quien entre a tu cuenta de GitHub puede mandar programas a tus PCs: activa la
+  verificacion en dos pasos.
+
+| Paquete | Contiene |
+|---|---|
+| `vector-core` | Vector Core y V-CoreCheck |
+| `vos-modulos` | V-Guard, V-Validator, V-Diagnostics y sus avisos |
+| `vos-escritorio` | Tema, widgets, fondos, fuentes, arranque e inicio de sesion |
+| `vos` | Instala los tres y conecta las actualizaciones |
+
 ## Probar
 
 Arrancar la PC desde el pendrive en modo live. Si pide usuario: `user`, clave: `live`.
