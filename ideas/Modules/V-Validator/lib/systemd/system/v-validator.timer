@@ -1,0 +1,19 @@
+[Unit]
+Description=Ejecuta V-Validator diariamente para validar configuraciones del sistema
+Documentation=file:///usr/share/doc/v-validator/README.md
+
+[Timer]
+# Primera ejecución 10 minutos después del arranque
+OnBootSec=10min
+# Repetir cada 24 horas desde la última activación
+OnUnitActiveSec=24h
+# También en horario fijo cada día a las 04:00
+OnCalendar=*-*-* 04:00:00
+# Si el equipo estaba apagado, ejecutar al arrancar
+Persistent=true
+# Evitar que muchos equipos disparen al mismo segundo
+RandomizedDelaySec=20min
+Unit=v-validator.service
+
+[Install]
+WantedBy=timers.target

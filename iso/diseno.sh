@@ -4,6 +4,12 @@ set -euo pipefail
 cd "$(dirname "$0")"
 raiz=config/includes.chroot_after_packages/usr/share
 
+# Para generar las fuentes. Corre como root dentro del contenedor de la ISO.
+python3 -c 'import fontTools' 2>/dev/null || apt-get install -y python3-fonttools
+
+# Iconos de escritorio de versiones anteriores: ahora estan en el menu.
+rm -f config/includes.chroot_after_packages/etc/skel/Desktop/vos-*.desktop
+
 # Fondos. misty_mountains es el predeterminado.
 origen="../ideas/V-os Wallpapers"
 mkdir -p "$raiz/backgrounds/vos"
@@ -43,13 +49,28 @@ mkdir -p "$raiz/color-schemes"
 } >"$raiz/color-schemes/VOS.colors"
 
 # Fuentes de la guia (licencia OFL), desde el repositorio de Google Fonts.
+# Son variables; Qt las muestra mal, asi que se generan pesos fijos.
 fuentes="$raiz/fonts/truetype/vos"
 mkdir -p "$fuentes"
+temporal=$(mktemp -d)
 bajar() {
-    curl -fsSL --retry 3 -o "$fuentes/$2" "https://raw.githubusercontent.com/google/fonts/main/ofl/$1"
+    curl -fsSL --retry 3 -o "$temporal/$2" "https://raw.githubusercontent.com/google/fonts/main/ofl/$1"
 }
-bajar 'instrumentsans/InstrumentSans%5Bwdth%2Cwght%5D.ttf' InstrumentSans.ttf
-bajar 'redhattext/RedHatText%5Bwght%5D.ttf' RedHatText.ttf
-bajar 'sourcecodepro/SourceCodePro%5Bwght%5D.ttf' SourceCodePro.ttf
+fijar() { # archivo peso nombre [ejes]
+    python3 -m fontTools.varLib.instancer "$temporal/$1" "wght=$2" ${4:+"$4"} \
+        --update-name-table -q -o "$fuentes/$3.ttf"
+}
+bajar 'instrumentsans/InstrumentSans%5Bwdth%2Cwght%5D.ttf' instrument.ttf
+bajar 'redhattext/RedHatText%5Bwght%5D.ttf' redhat.ttf
+bajar 'sourcecodepro/SourceCodePro%5Bwght%5D.ttf' source.ttf
+for peso in 400 500 600; do
+    fijar instrument.ttf $peso InstrumentSans-$peso wdth=100
+    fijar redhat.ttf $peso RedHatText-$peso
+    fijar source.ttf $peso SourceCodePro-$peso
+    python3 nombres.py "$fuentes/InstrumentSans-$peso.ttf" "Instrument Sans" $peso
+    python3 nombres.py "$fuentes/RedHatText-$peso.ttf" "Red Hat Text" $peso
+    python3 nombres.py "$fuentes/SourceCodePro-$peso.ttf" "Source Code Pro" $peso
+done
+rm -rf "$temporal"
 
 install -D -m 644 logo.svg "$raiz/icons/hicolor/scalable/apps/vos.svg"

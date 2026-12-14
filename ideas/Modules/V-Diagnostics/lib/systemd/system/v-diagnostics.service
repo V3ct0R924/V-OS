@@ -1,0 +1,17 @@
+[Unit]
+Description=V-Diagnostics - Chequeo de salud general del sistema
+Documentation=file:///usr/share/doc/v-diagnostics/README.md
+After=network.target
+Wants=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/v-diagnostics --full
+User=root
+Group=root
+Restart=no
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

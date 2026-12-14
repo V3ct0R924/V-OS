@@ -1,4 +1,4 @@
-// Arma el escritorio de V-OS segun ideas/UI: barra superior y dock flotante.
+// Arma el escritorio de V-OS segun ideas/UI, con sus piezas propias.
 var viejos = panels();
 for (var i = 0; i < viejos.length; i++) {
     viejos[i].remove();
@@ -9,40 +9,31 @@ barra.location = "top";
 barra.height = 36;
 barra.floating = false;
 barra.opacity = "translucent";
-var menu = barra.addWidget("org.kde.plasma.kickoff");
-menu.currentConfigGroup = ["General"];
-menu.writeConfig("icon", "vos");
-barra.addWidget("org.kde.plasma.pager");
-barra.addWidget("org.kde.plasma.appmenu");
+barra.addWidget("org.vos.inicio");
 barra.addWidget("org.kde.plasma.panelspacer");
-var reloj = barra.addWidget("org.kde.plasma.digitalclock");
-reloj.currentConfigGroup = ["Appearance"];
-reloj.writeConfig("showDate", true);
-reloj.writeConfig("dateDisplayFormat", "BesideTime");
-reloj.writeConfig("dateFormat", "custom");
-reloj.writeConfig("customDateFormat", "ddd d MMM");
+barra.addWidget("org.vos.reloj");
 barra.addWidget("org.kde.plasma.panelspacer");
-barra.addWidget("org.kde.plasma.systemtray");
+// La bandeja sigue para los programas que la usan y para los avisos emergentes.
+var bandeja = barra.addWidget("org.kde.plasma.systemtray");
+barra.addWidget("org.vos.ajustes");
+
+var interior = desktopById(bandeja.readConfig("SystrayContainmentId"));
+if (interior) {
+    interior.currentConfigGroup = ["General"];
+    interior.writeConfig("hiddenItems", [
+        "org.kde.plasma.networkmanagement", "org.kde.plasma.volume", "org.kde.plasma.notifications",
+        "org.kde.plasma.bluetooth", "org.kde.plasma.brightness", "org.kde.plasma.clipboard"
+    ]);
+}
 
 var dock = new Panel;
 dock.location = "bottom";
-dock.height = 56;
+dock.height = 60;
 dock.floating = true;
 dock.alignment = "center";
 dock.lengthMode = "fit";
 dock.opacity = "translucent";
-var tareas = dock.addWidget("org.kde.plasma.icontasks");
-tareas.currentConfigGroup = ["General"];
-tareas.writeConfig("launchers", [
-    "applications:org.kde.dolphin.desktop",
-    "applications:org.kde.konsole.desktop",
-    "applications:org.kde.kate.desktop",
-    "applications:firefox-esr.desktop",
-    "applications:blender.desktop",
-    "applications:systemsettings.desktop"
-]);
-dock.addWidget("org.kde.plasma.marginsseparator");
-dock.addWidget("org.kde.plasma.trash");
+dock.addWidget("org.vos.dock");
 
 var escritorios = desktops();
 for (var j = 0; j < escritorios.length; j++) {

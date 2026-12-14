@@ -1,0 +1,19 @@
+[Unit]
+Description=Ejecuta V-Guard diariamente para verificar integridad de archivos críticos
+Documentation=file:///usr/share/doc/v-guard/README.md
+
+[Timer]
+# Primera ejecución 5 minutos después del arranque
+OnBootSec=5min
+# Repetir cada 24 horas desde la última activación
+OnUnitActiveSec=24h
+# También en horario fijo cada día a las 03:00 (alternativa a OnUnitActiveSec)
+OnCalendar=*-*-* 03:00:00
+# Si el equipo estaba apagado, ejecutar al arrancar
+Persistent=true
+# Evitar que muchos equipos disparen al mismo segundo
+RandomizedDelaySec=15min
+Unit=v-guard.service
+
+[Install]
+WantedBy=timers.target

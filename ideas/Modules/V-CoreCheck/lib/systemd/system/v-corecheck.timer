@@ -1,0 +1,19 @@
+[Unit]
+Description=Ejecuta V-CoreCheck diariamente para verificar Vector Core y sus dependencias
+Documentation=file:///usr/share/doc/v-corecheck/README.md
+
+[Timer]
+# Primera ejecución 20 minutos después del arranque
+OnBootSec=20min
+# Repetir cada 24 horas desde la última activación
+OnUnitActiveSec=24h
+# También en horario fijo cada día a las 06:00
+OnCalendar=*-*-* 06:00:00
+# Si el equipo estaba apagado, ejecutar al arrancar
+Persistent=true
+# Evitar que muchos equipos disparen al mismo segundo
+RandomizedDelaySec=30min
+Unit=v-corecheck.service
+
+[Install]
+WantedBy=timers.target

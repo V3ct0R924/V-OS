@@ -1,0 +1,72 @@
+// Izquierda de la barra: logo V-OS, espacios de trabajo y ventana activa.
+import QtQuick
+import QtQuick.Layouts
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
+import org.kde.taskmanager as TaskManager
+import "file:///usr/share/vos/qml" as VOS
+
+PlasmoidItem {
+    id: raiz
+    preferredRepresentation: fullRepresentation
+    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+    Plasmoid.onActivated: menu.alternar()
+
+    TaskManager.VirtualDesktopInfo { id: escritorios }
+    TaskManager.TasksModel {
+        id: tareas
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        property string activa: ""
+        function actualizar() {
+            activa = activeTask.valid ? String(data(activeTask, TaskManager.AbstractTasksModel.AppName) || "") : ""
+        }
+        onActiveTaskChanged: actualizar()
+        onDataChanged: actualizar()
+    }
+    VOS.Lanzador { id: menu; applet: raiz; pantalla: Plasmoid.containment.screenGeometry }
+
+    fullRepresentation: Item {
+        Layout.minimumWidth: fila.implicitWidth + 24
+        Layout.preferredWidth: Layout.minimumWidth
+        Row {
+            id: fila
+            x: 12; anchors.verticalCenter: parent.verticalCenter
+            spacing: 12
+            Rectangle {
+                width: marca.implicitWidth + 16; height: 26; radius: 6
+                color: menu.visible || zona.containsMouse ? "#b329313d" : "transparent"
+                Row {
+                    id: marca; anchors.centerIn: parent; spacing: 8
+                    Image { source: "file:///usr/share/icons/hicolor/scalable/apps/vos.svg"; sourceSize: Qt.size(16, 16); anchors.verticalCenter: parent.verticalCenter }
+                    Text { text: "V-OS"; color: "#dce3eb"; font.family: "Red Hat Text"; font.pixelSize: 13; font.weight: Font.Medium }
+                }
+                MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; onClicked: menu.alternar() }
+            }
+            Rectangle { width: 1; height: 14; color: "#2c3139"; anchors.verticalCenter: parent.verticalCenter }
+            Row {
+                spacing: 4; anchors.verticalCenter: parent.verticalCenter
+                Repeater {
+                    model: escritorios.desktopIds
+                    delegate: Rectangle {
+                        property bool actual: modelData === escritorios.currentDesktop
+                        width: 24; height: 22; radius: 6
+                        color: actual ? "#29313d" : "transparent"
+                        border.color: actual ? "#666c9dce" : "transparent"
+                        Text {
+                            anchors.centerIn: parent; text: index + 1
+                            color: parent.actual ? "#dce3eb" : "#8995a5"
+                            font.family: "Source Code Pro"; font.pixelSize: 11; font.weight: Font.Medium
+                        }
+                        MouseArea { anchors.fill: parent; onClicked: escritorios.requestActivate(modelData) }
+                    }
+                }
+            }
+            Rectangle { width: 1; height: 14; color: "#2c3139"; anchors.verticalCenter: parent.verticalCenter }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: tareas.activa !== "" ? tareas.activa : "Escritorio"
+                color: "#8995a5"; font.family: "Instrument Sans"; font.pixelSize: 12
+            }
+        }
+    }
+}

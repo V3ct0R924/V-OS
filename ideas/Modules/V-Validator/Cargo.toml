@@ -1,0 +1,19 @@
+[package]
+name = "v-validator"
+version = "0.1.0"
+edition = "2021"
+description = "Módulo de validación de configuraciones para V-OS (Debian 13 stable)"
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+anyhow = "1.0"
+thiserror = "1.0"
+lazy_static = "1.4"
+chrono = { version = "0.4", features = ["serde"] }
+syslog = "6.0"
+
+[[bin]]
+name = "v-validator"
+path = "src/main.rs"

@@ -24,7 +24,7 @@ cp "$tema/logo.png" "$marca/logo.png"
 
 # Windows no guarda el permiso de ejecucion, asi que se pone aca.
 chmod +x auto/config config/hooks/normal/*.hook.chroot \
-    config/includes.chroot_after_packages/usr/bin/* config/includes.chroot_after_packages/etc/skel/Desktop/*.desktop
+    config/includes.chroot_after_packages/usr/bin/*
 
 lb clean
 lb config

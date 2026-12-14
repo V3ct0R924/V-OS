@@ -1,0 +1,19 @@
+[Unit]
+Description=V-Guard - Verificación de integridad de archivos críticos
+Documentation=file:///usr/share/doc/v-guard/README.md
+After=network.target
+Wants=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/v-guard --check
+User=root
+Group=root
+# No reiniciar automáticamente; el timer controla la frecuencia
+Restart=no
+# Logs van al journal y al archivo /var/log/v-guard/v-guard.log
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

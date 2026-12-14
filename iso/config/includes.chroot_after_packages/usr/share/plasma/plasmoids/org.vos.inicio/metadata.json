@@ -1,0 +1,6 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Plasma-Provides": ["org.kde.plasma.launchermenu"],
+  "KPlugin": { "Id": "org.vos.inicio", "Name": "V-OS inicio", "Category": "System Information", "Icon": "vos", "Version": "0.1" }
+}

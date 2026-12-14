@@ -1,0 +1,17 @@
+[Unit]
+Description=V-Validator - Validación de configuraciones y dependencias del sistema
+Documentation=file:///usr/share/doc/v-validator/README.md
+After=network.target
+Wants=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/v-validator --check
+User=root
+Group=root
+Restart=no
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

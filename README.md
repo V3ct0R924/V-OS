@@ -6,8 +6,7 @@ Version 0.1: la ISO todavia no se probo.
 ## Que trae la ISO
 
 - KDE Plasma en espanol, teclado latinoamericano y hora de Argentina.
-- El diseno de `ideas/UI`: colores, fuentes, barra, dock, terminal, arranque e inicio de sesion.
-- Los 4 fondos de `ideas/V-os Wallpapers` (la carpeta `ideas` se usa al construir).
+- Aspecto de vidrio oscuro: escritorio, arranque, inicio de sesion y bloqueo.
 - Instalador Calamares con el nombre de V-OS.
 - Programar: Python, Rust, C/C++, Git, Kate y Konsole. Diseno: Blender.
 - Actualizaciones de seguridad automaticas y Flathub en la tienda de apps.

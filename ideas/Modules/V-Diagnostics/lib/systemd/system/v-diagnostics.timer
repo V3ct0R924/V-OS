@@ -1,0 +1,19 @@
+[Unit]
+Description=Ejecuta V-Diagnostics diariamente para chequeo de salud del sistema
+Documentation=file:///usr/share/doc/v-diagnostics/README.md
+
+[Timer]
+# Primera ejecución 15 minutos después del arranque
+OnBootSec=15min
+# Repetir cada 24 horas desde la última activación
+OnUnitActiveSec=24h
+# También en horario fijo cada día a las 05:00
+OnCalendar=*-*-* 05:00:00
+# Si el equipo estaba apagado, ejecutar al arrancar
+Persistent=true
+# Evitar que muchos equipos disparen al mismo segundo
+RandomizedDelaySec=25min
+Unit=v-diagnostics.service
+
+[Install]
+WantedBy=timers.target

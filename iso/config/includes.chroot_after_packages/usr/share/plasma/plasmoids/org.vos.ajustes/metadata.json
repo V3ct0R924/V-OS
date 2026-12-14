@@ -1,0 +1,6 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0",
+  
+  "KPlugin": { "Id": "org.vos.ajustes", "Name": "V-OS ajustes rapidos", "Category": "System Information", "Icon": "vos", "Version": "0.1" }
+}

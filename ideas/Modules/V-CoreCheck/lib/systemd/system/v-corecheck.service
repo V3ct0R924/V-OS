@@ -1,0 +1,17 @@
+[Unit]
+Description=V-CoreCheck - Verificación de Vector Core y sus dependencias
+Documentation=file:///usr/share/doc/v-corecheck/README.md
+After=network.target
+Wants=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/v-corecheck --status
+User=root
+Group=root
+Restart=no
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

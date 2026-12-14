@@ -1,0 +1,5 @@
+# Manifiesto de archivos críticos para V-Guard
+# Distrito: Debian 13 stable (trixie)
+# Formato: <hash_sha256>  <ruta_archivo>
+# Generar con: v-guard --init
+# Firmar con: gpg --detach-sign --armor critical.files.sha256
