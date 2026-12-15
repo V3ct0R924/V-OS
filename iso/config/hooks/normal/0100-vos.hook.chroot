@@ -5,7 +5,10 @@ set -e
 flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
 # V-OS: los mismos paquetes que despues se actualizan solos.
-dpkg -i /root/vos-paquetes/*.deb
+# apt (no dpkg -i) para que traiga solo las dependencias que falten.
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y /root/vos-paquetes/*.deb
 rm -rf /root/vos-paquetes
 
 # Instalador con el nombre de V-OS.
