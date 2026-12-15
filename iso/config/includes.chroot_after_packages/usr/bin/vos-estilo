@@ -37,4 +37,10 @@ kw org.kde.kdecoration2 BorderSizeAuto false
 kw TabBox LayoutName org.vos.selector
 dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure
 
+# En el modo live nadie conoce la clave del usuario: que no se bloquee sola.
+if [ -e /run/live/medium ]; then
+    kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
+    kwriteconfig6 --file kscreenlockerrc --group Daemon --key LockOnResume false
+fi
+
 aplicar && : > "$marca"

@@ -28,8 +28,8 @@ sleep 20
 captura 00-menu
 orden "sendkey ret"
 
-# Una captura por minuto durante 6 minutos: se ve como va el arranque.
-for minuto in 1 2 3 4 5 6; do
+# Una captura por minuto: se ve como va el arranque.
+for minuto in 1 2; do
     sleep 60
     captura "0$minuto-arranque"
 done
@@ -37,7 +37,14 @@ done
 # Super abre el menu de aplicaciones (si el escritorio esta vivo, cambia la pantalla).
 orden "sendkey meta_l"
 sleep 8
-captura 07-menu-abierto
+captura 03-menu-abierto
+orden "sendkey esc"
+
+# Cuatro minutos mas: sirve para ver si se bloquea o se congela.
+for minuto in 4 5 6 7; do
+    sleep 60
+    captura "0$minuto-despues"
+done
 
 {
     echo "KVM: ${kvm[*]:-no (emulacion lenta, el arranque puede tardar mas que en una PC)}"
@@ -47,12 +54,12 @@ captura 07-menu-abierto
     done
 } | tee "$salida/resumen.txt"
 
-read -r brillo contraste <<<"$(medida 06-arranque)"
+read -r brillo contraste <<<"$(medida 07-despues)"
 if awk -v b="$brillo" -v c="$contraste" 'BEGIN { exit !(b < 0.02 || c < 0.02) }'; then
     echo "FALLO: la pantalla final esta negra o vacia." | tee -a "$salida/resumen.txt"
     exit 1
 fi
-cambio=$(compare -metric AE -fuzz 5% "$salida/06-arranque.png" "$salida/07-menu-abierto.png" null: 2>&1 || true)
+cambio=$(compare -metric AE -fuzz 5% "$salida/02-arranque.png" "$salida/03-menu-abierto.png" null: 2>&1 || true)
 echo "Pixeles distintos al abrir el menu: $cambio" | tee -a "$salida/resumen.txt"
 if [ "${cambio:-0}" -lt 1000 ] 2>/dev/null; then
     echo "AVISO: el menu no cambio la pantalla; el escritorio puede no haber arrancado." | tee -a "$salida/resumen.txt"

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Abre un programa de Flathub; si todavia no esta instalado, avisa.
+# Uso: vos-abrir ID_DE_FLATHUB
+app="$1"
+if flatpak info --system "$app" >/dev/null 2>&1; then
+    exec flatpak run "$app"
+fi
+if [ -e /run/live/medium ]; then
+    notify-send -a "V-OS" "Programa no disponible en el modo live" "Se instala solo en el sistema instalado, con internet."
+else
+    notify-send -a "V-OS" "Todavia no esta instalado" "Se esta instalando en segundo plano. Podes ver el avance con: vos-programas estado"
+fi

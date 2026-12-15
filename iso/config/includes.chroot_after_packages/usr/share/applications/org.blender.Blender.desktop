@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Blender
+Comment=Modelado, animacion y render 3D
+Exec=/usr/bin/vos-abrir org.blender.Blender
+Icon=blender
+Categories=Graphics;3DGraphics;
