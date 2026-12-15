@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ajustes
+Comment=Aspecto y configuracion de V-OS
+Exec=/usr/bin/vos-ajustes-app
+Icon=preferences-system
+StartupWMClass=vos-ajustes
+Categories=Settings;

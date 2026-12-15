@@ -1,0 +1,45 @@
+#!/bin/sh
+# Instala y actualiza los programas de /etc/v-os/programas.conf desde Flathub,
+# para tener siempre la ultima version.
+#   vos-programas instalar    instala los que falten (lo hace solo al tener internet)
+#   vos-programas actualizar  actualiza todo
+#   vos-programas estado      compara lo instalado con lo ultimo de Flathub
+conf=/etc/v-os/programas.conf
+lista() { grep -v '^[[:space:]]*\(#\|$\)' "$conf"; }
+version() { awk '/^[[:space:]]*Version:/ { print $2; exit }'; }
+flathub() { flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; }
+
+case "${1:-estado}" in
+instalar)
+    flathub || exit 1
+    fallo=0
+    for app in $(lista); do
+        flatpak info --system "$app" >/dev/null 2>&1 && continue
+        echo "Instalando $app"
+        flatpak install --system -y --noninteractive flathub "$app" || fallo=1
+    done
+    exit $fallo
+    ;;
+actualizar)
+    flathub || exit 1
+    flatpak update --system -y --noninteractive
+    flatpak uninstall --system -y --noninteractive --unused
+    ;;
+estado)
+    for app in $(lista); do
+        if instalada=$(flatpak info --system "$app" 2>/dev/null | version) && [ -n "$instalada" ]; then
+            ultima=$(flatpak remote-info --system flathub "$app" 2>/dev/null | version)
+            if [ -z "$ultima" ]; then estado="no se pudo consultar Flathub"
+            elif [ "$ultima" = "$instalada" ]; then estado="al dia"
+            else estado="hay una version nueva ($ultima)"; fi
+            printf '%-28s %-12s %s\n' "$app" "$instalada" "$estado"
+        else
+            printf '%-28s %-12s %s\n' "$app" "-" "sin instalar"
+        fi
+    done
+    ;;
+*)
+    echo "Uso: vos-programas instalar|actualizar|estado" >&2
+    exit 2
+    ;;
+esac

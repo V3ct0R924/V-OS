@@ -1,0 +1,3 @@
+#!/bin/bash
+# Ajustes de V-OS. El nombre del proceso es el que usa el dock para agrupar la ventana.
+exec -a vos-ajustes qml6 /usr/share/vos/apps/ajustes.qml "$@"

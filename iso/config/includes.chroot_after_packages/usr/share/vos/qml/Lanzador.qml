@@ -60,7 +60,7 @@ PlasmaCore.Dialog {
     }
     readonly property var favoritos: [
         { nombre: "Terminal", simbolo: "terminal", app: "org.kde.konsole" },
-        { nombre: "Archivos", simbolo: "folder_open", app: "org.kde.dolphin" },
+        { nombre: "Archivos", simbolo: "folder_open", app: "vos-archivos" },
         { nombre: "Kate", simbolo: "code", app: "org.kde.kate" },
         { nombre: "Navegador", simbolo: "public", app: "firefox-esr" }
     ]

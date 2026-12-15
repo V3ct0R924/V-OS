@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Rust de V-OS
+Exec=/usr/bin/vos-rust
+OnlyShowIn=KDE;
+NoDisplay=true

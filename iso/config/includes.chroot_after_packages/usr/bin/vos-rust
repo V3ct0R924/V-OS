@@ -1,0 +1,18 @@
+#!/bin/sh
+# Rust siempre al dia, por usuario: instala la ultima version estable la primera
+# vez que hay internet y despues la actualiza como mucho una vez por semana.
+# Se ejecuta solo al iniciar sesion; tambien se puede lanzar a mano.
+command -v rustup >/dev/null 2>&1 || exit 0
+[ -e /run/live/medium ] && exit 0
+marca="$HOME/.config/vos-rust-actualizado"
+mkdir -p "$HOME/.config"
+
+if [ ! -e "$marca" ]; then
+    notify-send -a "V-OS" "Instalando Rust" "Se esta descargando la ultima version estable." 2>/dev/null
+    if rustup default stable; then
+        : >"$marca"
+        notify-send -a "V-OS" "Rust listo" "$(rustc --version 2>/dev/null)" 2>/dev/null
+    fi
+elif [ -n "$(find "$marca" -mtime +7 2>/dev/null)" ]; then
+    rustup update stable && : >"$marca"
+fi

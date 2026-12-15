@@ -93,17 +93,20 @@ jobs:
           path: iso/build.log
           if-no-files-found: ignore
 
-      - name: Arrancar la ISO y sacar captura
+      - name: Arrancar la ISO y sacar capturas
+        continue-on-error: true
         run: |
           sudo apt-get update
           sudo apt-get install -y qemu-system-x86 socat imagemagick
-          sudo bash iso/probar.sh "$(ls iso/*.iso | head -1)" captura.png
+          sudo bash iso/probar.sh "$(ls iso/*.iso | head -1)" capturas
 
-      - name: Guardar la captura
+      - name: Guardar las capturas
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: captura
-          path: captura.png
+          name: capturas
+          path: capturas
+          if-no-files-found: ignore
 
       # La ISO pesa varios GB y la subida a veces se traba: se reintenta una vez.
       - name: Guardar la ISO

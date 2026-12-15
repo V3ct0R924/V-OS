@@ -1,0 +1,12 @@
+[Unit]
+Description=V-OS: Actualizar programas
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/run/live/medium
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/vos-programas actualizar
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=2h

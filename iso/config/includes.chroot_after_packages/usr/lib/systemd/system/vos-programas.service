@@ -1,0 +1,18 @@
+[Unit]
+Description=V-OS: Instalar programas (Blender, VS Code)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/v-os/programas-listos
+ConditionPathExists=!/run/live/medium
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/vos-programas instalar
+ExecStartPost=/bin/mkdir -p /var/lib/v-os
+ExecStartPost=/usr/bin/touch /var/lib/v-os/programas-listos
+Restart=on-failure
+RestartSec=5min
+TimeoutStartSec=2h
+
+[Install]
+WantedBy=multi-user.target

@@ -1,21 +1,60 @@
 #!/bin/bash
-# Arranca la ISO en QEMU y saca una captura de pantalla.
+# Arranca la ISO en QEMU, saca capturas durante el arranque y avisa si la
+# pantalla quedo negra o congelada.
+#   probar.sh ISO CARPETA_DE_CAPTURAS
+# Sale con 1 si el escritorio no parece haber arrancado.
 set -euo pipefail
 iso="$1"
-captura="$2"
+salida="$2"
+mkdir -p "$salida"
 kvm=()
 [ -w /dev/kvm ] && kvm=(-enable-kvm -cpu host)
+sock=/tmp/qemu.sock
 
 qemu-system-x86_64 "${kvm[@]}" -m 4096 -smp 2 -cdrom "$iso" -boot d \
-    -vga std -display none -monitor unix:/tmp/qemu.sock,server,nowait &
+    -vga std -display none -monitor "unix:$sock,server,nowait" &
 qemu=$!
 trap 'kill "$qemu" 2>/dev/null || true' EXIT
 
-orden() { echo "$1" | socat - unix-connect:/tmp/qemu.sock >/dev/null; }
+orden() { echo "$1" | socat - "unix-connect:$sock" >/dev/null; }
+captura() { # nombre
+    orden "screendump /tmp/pantalla.ppm"
+    sleep 2
+    convert /tmp/pantalla.ppm "$salida/$1.png"
+}
+medida() { convert "$salida/$1.png" -format '%[fx:mean] %[fx:standard_deviation]' info:; }
 
-sleep 15
+sleep 20
+captura 00-menu
 orden "sendkey ret"
-sleep 240
-orden "screendump /tmp/pantalla.ppm"
-sleep 5
-convert /tmp/pantalla.ppm "$captura"
+
+# Una captura por minuto durante 6 minutos: se ve como va el arranque.
+for minuto in 1 2 3 4 5 6; do
+    sleep 60
+    captura "0$minuto-arranque"
+done
+
+# Super abre el menu de aplicaciones (si el escritorio esta vivo, cambia la pantalla).
+orden "sendkey meta_l"
+sleep 8
+captura 07-menu-abierto
+
+{
+    echo "KVM: ${kvm[*]:-no (emulacion lenta, el arranque puede tardar mas que en una PC)}"
+    for f in "$salida"/*.png; do
+        n=$(basename "$f" .png)
+        echo "$n: brillo/contraste $(medida "$n")"
+    done
+} | tee "$salida/resumen.txt"
+
+read -r brillo contraste <<<"$(medida 06-arranque)"
+if awk -v b="$brillo" -v c="$contraste" 'BEGIN { exit !(b < 0.02 || c < 0.02) }'; then
+    echo "FALLO: la pantalla final esta negra o vacia." | tee -a "$salida/resumen.txt"
+    exit 1
+fi
+cambio=$(compare -metric AE -fuzz 5% "$salida/06-arranque.png" "$salida/07-menu-abierto.png" null: 2>&1 || true)
+echo "Pixeles distintos al abrir el menu: $cambio" | tee -a "$salida/resumen.txt"
+if [ "${cambio:-0}" -lt 1000 ] 2>/dev/null; then
+    echo "AVISO: el menu no cambio la pantalla; el escritorio puede no haber arrancado." | tee -a "$salida/resumen.txt"
+    exit 1
+fi

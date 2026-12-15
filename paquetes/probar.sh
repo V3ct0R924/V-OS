@@ -12,7 +12,7 @@ v-diagnostics --version
 v-guard --version
 v-corecheck --version
 for u in vector-core.service v-guard.timer v-validator.timer v-diagnostics.timer v-corecheck.timer \
-    vos-vigia.timer vos-semanal.timer smartmontools.service; do
+    vos-vigia.timer vos-semanal.timer smartmontools.service vos-programas-actualizar.timer; do
     systemctl is-enabled "$u"
 done
 systemctl --global is-enabled vos-avisos.path

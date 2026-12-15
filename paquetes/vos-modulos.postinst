@@ -13,7 +13,7 @@ fi
 marcas=/var/lib/v-os/habilitado
 mkdir -p "$marcas"
 nuevas=""
-for u in vos-vigia.timer vos-semanal.timer; do
+for u in vos-vigia.timer vos-semanal.timer vos-programas-actualizar.timer vos-programas.service; do
     [ -e "$marcas/$u" ] && continue
     systemctl enable "$u"
     : >"$marcas/$u"
@@ -27,6 +27,7 @@ fi
 if [ -d /run/systemd/system ]; then
     systemctl daemon-reload
     [ -n "$2" ] || nuevas="$timers $nuevas"
+    # La instalacion de programas es larga: se lanza sin esperar.
     # shellcheck disable=SC2086
-    [ -z "$nuevas" ] || systemctl start $nuevas
+    [ -z "$nuevas" ] || systemctl start --no-block $nuevas
 fi

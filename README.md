@@ -8,7 +8,8 @@ Version 0.1: la ISO todavia no se probo.
 - KDE Plasma en espanol, teclado latinoamericano y hora de Argentina.
 - Aspecto de vidrio oscuro: escritorio, arranque, inicio de sesion y bloqueo.
 - Instalador Calamares con el nombre de V-OS.
-- Programar: Python, Rust, C/C++, Git, Kate y Konsole. Diseno: Blender.
+- Programar: Python, Rust (rustup, siempre la ultima estable, se actualiza sola cada semana), C/C++, Git, Kate y Konsole. Diseno: Blender.
+- Blender y VS Code se instalan desde Flathub la primera vez que hay internet (en el sistema instalado, no en el live) y se actualizan solos todos los dias, asi siempre son la ultima version. `vos-programas estado` compara lo instalado con lo ultimo de Flathub; la lista esta en `/etc/v-os/programas.conf`.
 - Actualizaciones de seguridad automaticas y Flathub en la tienda de apps.
 - Codecs de audio y video, y VLC.
 - `vector-core` funcionando como servicio.

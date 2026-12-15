@@ -14,7 +14,6 @@ smartmontools
 libnotify-bin
 gnupg
 usbutils
-blender
 kate
 konsole
 git
@@ -31,11 +30,8 @@ python3-venv
 python3-pip
 python3-dev
 pipx
-rustc
-cargo
-rustfmt
-rust-clippy
 pkg-config
+rustup
 ffmpeg
 vlc
 gstreamer1.0-libav

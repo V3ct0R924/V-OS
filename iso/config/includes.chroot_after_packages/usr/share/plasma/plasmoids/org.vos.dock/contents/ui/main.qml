@@ -14,8 +14,8 @@ PlasmoidItem {
 
     // Aplicaciones que usan los simbolos del diseno; las demas muestran su icono.
     readonly property var simbolos: ({
-        "org.kde.dolphin": "folder_open", "org.kde.konsole": "terminal", "org.kde.kate": "code",
-        "firefox-esr": "public", "blender": "deployed_code", "systemsettings": "tune"
+        "org.kde.dolphin": "folder_open", "vos-archivos": "folder_open", "vos-ajustes": "tune", "org.kde.konsole": "terminal", "org.kde.kate": "code",
+        "firefox-esr": "public", "blender": "deployed_code", "org.blender.Blender": "deployed_code", "com.visualstudio.code": "code", "systemsettings": "tune"
     })
 
     TaskManager.TasksModel {
@@ -25,9 +25,9 @@ PlasmoidItem {
         separateLaunchers: false
         launchInPlace: true
         launcherList: [
-            "applications:org.kde.dolphin.desktop", "applications:org.kde.konsole.desktop",
+            "applications:vos-archivos.desktop", "applications:org.kde.konsole.desktop",
             "applications:org.kde.kate.desktop", "applications:firefox-esr.desktop",
-            "applications:blender.desktop", "applications:systemsettings.desktop"
+            "applications:org.blender.Blender.desktop", "applications:vos-ajustes.desktop"
         ]
     }
     VOS.Lanzador { id: menu; applet: raiz; pantalla: Plasmoid.containment.screenGeometry }

@@ -107,7 +107,7 @@ PlasmoidItem {
                                 id: b; anchors.fill: parent; hoverEnabled: true
                                 onClicked: {
                                     if (index === 0) { panel.visible = false; sesion.lock() }
-                                    else if (index === 1) raiz.abrir("systemsettings")
+                                    else if (index === 1) raiz.abrir("vos-ajustes")
                                     else { panel.visible = false; sesion.requestShutdown() }
                                 }
                             }

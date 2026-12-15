@@ -55,7 +55,9 @@ for u in vos-vigia vos-semanal; do
 done
 mover vos-modulos usr/lib/systemd/system/smartmontools.service.d/vos.conf
 for c in guard.conf validator.conf diagnostics.conf; do poner vos-modulos "etc/v-os/$c" "config/$c"; done
-for p in vos-salud vos-avisos vos-diagnostico; do mover vos-modulos "usr/bin/$p"; done
+for p in vos-salud vos-avisos vos-diagnostico vos-programas; do mover vos-modulos "usr/bin/$p"; done
+mover vos-modulos etc/v-os/programas.conf
+for u in vos-programas.service vos-programas-actualizar.service vos-programas-actualizar.timer; do mover vos-modulos "usr/lib/systemd/system/$u"; done
 for u in service timer path; do mover vos-modulos "usr/lib/systemd/user/vos-avisos.$u"; done
 for a in vos-salud vos-diagnostico; do mover vos-modulos "usr/share/applications/$a.desktop"; done
 mover vos-modulos etc/apt/apt.conf.d/90vos-validator
@@ -130,10 +132,10 @@ FIN
 }
 
 empaquetar vector-core amd64 "libc6, libgcc-s1, systemd" "Vector Core y su chequeo"
-empaquetar vos-modulos amd64 "libc6, libgcc-s1, systemd, pciutils, libnotify-bin, sudo, konsole, smartmontools" \
+empaquetar vos-modulos amd64 "libc6, libgcc-s1, systemd, pciutils, libnotify-bin, sudo, konsole, smartmontools, flatpak" \
     "Modulos de V-OS: integridad, validacion y diagnostico"
 empaquetar vos-escritorio all \
-    "plasma-desktop, plasma-workspace, sddm, plymouth, plymouth-themes, konsole, fontconfig, initramfs-tools" \
+    "plasma-desktop, plasma-workspace, sddm, plymouth, plymouth-themes, konsole, fontconfig, initramfs-tools, rustup, qml-qt6, qml6-module-qtquick-window, qml6-module-qt-labs-folderlistmodel, qml6-module-org-kde-plasma-plasma5support, qml6-module-org-kde-kirigami, libglib2.0-bin, xdg-utils" \
     "Aspecto y escritorio de V-OS"
 empaquetar vos amd64 \
     "vector-core (= $version), vos-modulos (= $version), vos-escritorio (= $version), unattended-upgrades" \
