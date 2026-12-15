@@ -32,9 +32,29 @@ PlasmoidItem {
     }
     VOS.Lanzador { id: menu; applet: raiz; pantalla: Plasmoid.containment.screenGeometry }
 
+    // Posicion del puntero sobre el dock (-1 fuera): los botones cercanos crecen.
+    property real puntero: -1
+
     component Boton: Rectangle {
+        id: boton
         property bool activo: false
+        property bool iniciando: false
+        readonly property real cercania: raiz.puntero < 0 ? 0
+            : Math.max(0, 1 - Math.abs(raiz.puntero - (x + width / 2)) / 90)
         width: 44; height: 44; radius: 8
+        transformOrigin: Item.Bottom
+        scale: area.pressed ? 0.92 : 1 + 0.2 * cercania
+        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on border.color { ColorAnimation { duration: 120 } }
+        // Mientras un programa arranca, su boton late.
+        SequentialAnimation on opacity {
+            running: boton.iniciando
+            loops: Animation.Infinite
+            alwaysRunToEnd: true
+            NumberAnimation { to: 0.45; duration: 450; easing.type: Easing.InOutSine }
+            NumberAnimation { to: 1; duration: 450; easing.type: Easing.InOutSine }
+        }
         color: activo ? "#e629313d" : (area.containsMouse ? "#29313d" : "#7329313d")
         border.color: activo ? "#666c9dce" : "#802c3139"
         signal pulsado()
@@ -45,6 +65,11 @@ PlasmoidItem {
         Layout.minimumWidth: fila.implicitWidth + 16
         Layout.preferredWidth: Layout.minimumWidth
         Layout.maximumWidth: Layout.minimumWidth
+        // Solo mira el puntero: los clics siguen llegando a cada boton.
+        HoverHandler {
+            onPointChanged: raiz.puntero = hovered ? point.position.x - fila.x : -1
+            onHoveredChanged: if (!hovered) raiz.puntero = -1
+        }
         Row {
             id: fila
             anchors.centerIn: parent
@@ -61,6 +86,7 @@ PlasmoidItem {
                     property string app: String(model.AppId || "").replace(/\.desktop$/, "")
                     property string simbolo: raiz.simbolos[app] || ""
                     activo: model.IsActive === true
+                    iniciando: model.IsStartup === true
                     onPulsado: {
                         var i = tareas.makeModelIndex(index)
                         if (model.IsLauncher) tareas.requestNewInstance(i)
@@ -75,7 +101,8 @@ PlasmoidItem {
                     Kirigami.Icon { visible: tarea.simbolo === ""; width: 24; height: 24; anchors.centerIn: parent; source: model.decoration }
                     Rectangle {
                         visible: !model.IsLauncher
-                        width: 6; height: 6; radius: 3
+                        width: tarea.activo ? 14 : 6; height: 6; radius: 3
+                        Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                         anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - 2
                         color: tarea.activo ? "#6c9dce" : "#8995a5"
                     }

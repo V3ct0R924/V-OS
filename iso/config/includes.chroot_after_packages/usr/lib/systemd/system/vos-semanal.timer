@@ -1,0 +1,11 @@
+[Unit]
+Description=V-OS: Chequeo profundo (cada semana)
+
+[Timer]
+OnCalendar=weekly
+# Si la PC estaba apagada, se hace al volver a encenderla.
+Persistent=true
+RandomizedDelaySec=15min
+
+[Install]
+WantedBy=timers.target

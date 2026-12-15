@@ -19,6 +19,7 @@ Rectangle {
         function onLoginFailed() {
             aviso.text = "Clave incorrecta"
             clave.text = ""
+            sacudida.restart()
             clave.forceActiveFocus()
         }
     }
@@ -38,8 +39,15 @@ Rectangle {
     }
 
     Column {
+        id: centro
         anchors.centerIn: parent
         spacing: 24
+        transform: Translate { id: subida }
+        ParallelAnimation {
+            running: true
+            NumberAnimation { target: centro; property: "opacity"; from: 0; to: 1; duration: 450 }
+            NumberAnimation { target: subida; property: "y"; from: 30; to: 0; duration: 600; easing.type: Easing.OutExpo }
+        }
 
         Column {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -63,6 +71,14 @@ Rectangle {
             radius: 16
             color: "#cc1b2028"
             border.color: "#2c3139"
+            transform: Translate { id: temblor }
+            SequentialAnimation {
+                id: sacudida
+                NumberAnimation { target: temblor; property: "x"; to: -12; duration: 50 }
+                NumberAnimation { target: temblor; property: "x"; to: 10; duration: 70 }
+                NumberAnimation { target: temblor; property: "x"; to: -6; duration: 70 }
+                NumberAnimation { target: temblor; property: "x"; to: 0; duration: 60 }
+            }
 
             Column {
                 id: tarjeta

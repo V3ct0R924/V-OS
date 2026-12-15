@@ -24,6 +24,7 @@ PlasmaCore.Dialog {
         categoria = 0
         x = pantalla.x + (pantalla.width - 780) / 2
         y = pantalla.y + (pantalla.height - 596) / 2
+        entrada.restart()
         visible = true
         requestActivate()
         campo.forceActiveFocus()
@@ -70,8 +71,16 @@ PlasmaCore.Dialog {
     }
 
     mainItem: Rectangle {
+        id: hoja
         width: 780; height: 596
         radius: 16
+        transform: Translate { id: subida }
+        ParallelAnimation {
+            id: entrada
+            NumberAnimation { target: hoja; property: "opacity"; from: 0; to: 1; duration: 180 }
+            NumberAnimation { target: hoja; property: "scale"; from: 0.95; to: 1; duration: 260; easing.type: Easing.OutExpo }
+            NumberAnimation { target: subida; property: "y"; from: 18; to: 0; duration: 260; easing.type: Easing.OutExpo }
+        }
         color: "#f5151a21"
         border.color: "#37485b"
         Keys.onEscapePressed: menu.visible = false
@@ -113,6 +122,9 @@ PlasmaCore.Dialog {
                     model: menu.favoritos
                     delegate: Rectangle {
                         width: 85; height: 60; radius: 8
+                        scale: fav.pressed ? 0.95 : fav.containsMouse ? 1.05 : 1
+                        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                        Behavior on color { ColorAnimation { duration: 120 } }
                         color: fav.containsMouse ? "#29313d" : "#161b23"
                         border.color: "#2c3139"
                         Icono { nombre: modelData.simbolo; width: 20; height: 20; anchors.horizontalCenter: parent.horizontalCenter; y: 10; tinta: index === 0 ? "#6c9dce" : "#dce3eb" }
@@ -187,11 +199,26 @@ PlasmaCore.Dialog {
             cellWidth: 151; cellHeight: 100; clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: menu.modelo
+            // Las apps entran una tras otra al abrir o cambiar de categoria.
+            populate: Transition {
+                id: llegada
+                SequentialAnimation {
+                    PropertyAction { property: "opacity"; value: 0 }
+                    PauseAnimation { duration: Math.min(llegada.ViewTransition.index, 19) * 14 }
+                    ParallelAnimation {
+                        NumberAnimation { property: "opacity"; to: 1; duration: 180 }
+                        NumberAnimation { property: "scale"; from: 0.88; to: 1; duration: 220; easing.type: Easing.OutCubic }
+                    }
+                }
+            }
             delegate: Item {
                 width: grilla.cellWidth; height: grilla.cellHeight
                 Rectangle {
                     width: 143; height: 92; radius: 12
                     color: zona.containsMouse ? "#29313d" : "#141921"
+                    scale: zona.pressed ? 0.95 : zona.containsMouse ? 1.04 : 1
+                    Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                    Behavior on color { ColorAnimation { duration: 120 } }
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter; y: 12
                         width: 40; height: 40; radius: 8; color: "#101216"; border.color: "#2c3139"

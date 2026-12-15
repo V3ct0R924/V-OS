@@ -7,8 +7,26 @@ if [ -z "$2" ]; then
     systemctl enable $timers
     systemctl --global enable vos-avisos.timer
 fi
+
+# Las tareas agregadas despues se activan una sola vez, tambien al actualizar:
+# si luego apagas alguna, queda apagada.
+marcas=/var/lib/v-os/habilitado
+mkdir -p "$marcas"
+nuevas=""
+for u in vos-vigia.timer vos-semanal.timer; do
+    [ -e "$marcas/$u" ] && continue
+    systemctl enable "$u"
+    : >"$marcas/$u"
+    nuevas="$nuevas $u"
+done
+if [ ! -e "$marcas/vos-avisos.path" ]; then
+    systemctl --global enable vos-avisos.path
+    : >"$marcas/vos-avisos.path"
+fi
+
 if [ -d /run/systemd/system ]; then
     systemctl daemon-reload
+    [ -n "$2" ] || nuevas="$timers $nuevas"
     # shellcheck disable=SC2086
-    [ -n "$2" ] || systemctl start $timers
+    [ -z "$nuevas" ] || systemctl start $nuevas
 fi

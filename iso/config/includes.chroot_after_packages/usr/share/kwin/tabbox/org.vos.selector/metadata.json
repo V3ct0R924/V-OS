@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Id": "org.vos.selector",
+        "Name": "V-OS",
+        "Description": "Selector de ventanas de V-OS",
+        "License": "GPL"
+    },
+    "X-Plasma-API": "declarativeappletscript"
+}

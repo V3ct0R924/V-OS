@@ -18,6 +18,8 @@ seccion() {
     seccion "Secure Boot" mokutil --sb-state
     seccion "Flatpak" flatpak remotes
     seccion "USB" lsusb
+    seccion "Red" ip -brief address
+    seccion "Nucleos" nproc
     seccion "Memoria" free -h
     seccion "Discos" df -h
     seccion "Causas probables" /usr/bin/v-diagnostics

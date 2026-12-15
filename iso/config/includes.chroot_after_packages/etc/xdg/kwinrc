@@ -1,5 +1,25 @@
 [Plugins]
 blurEnabled=true
+# Animaciones: las ventanas crecen al abrir, se escurren al dock al minimizar
+# y los escritorios se deslizan.
+scaleEnabled=true
+squashEnabled=false
+magiclampEnabled=true
+slideEnabled=true
+slidingpopupsEnabled=true
+fadingpopupsEnabled=true
+dialogparentEnabled=true
+translucencyEnabled=true
+
+[Effect-scale]
+InScale=0.9
+OutScale=0.92
+
+[Effect-magiclamp]
+AnimationDuration=300
+
+[Effect-translucency]
+MoveResize=90
 
 [Effect-blur]
 BlurStrength=12
@@ -8,3 +28,14 @@ NoiseStrength=2
 [Desktops]
 Number=3
 Rows=1
+
+[org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__VOS
+ButtonsOnLeft=M
+ButtonsOnRight=IAX
+BorderSize=Normal
+BorderSizeAuto=false
+
+[TabBox]
+LayoutName=org.vos.selector

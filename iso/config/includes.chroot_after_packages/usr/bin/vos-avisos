@@ -3,20 +3,31 @@
 estado=${VOS_STATE_DIR:-/var/lib/v-os}/estado
 visto=${XDG_CACHE_HOME:-$HOME/.cache}/vos-avisos
 
+# Cada archivo: "errores avisos" y despues un error por linea.
 resumen=""
+urgencia=normal
 for archivo in "$estado"/*; do
     [ -f "$archivo" ] || continue
     read -r errores _ < "$archivo"
-    [ "${errores:-0}" -gt 0 ] && resumen="$resumen${archivo##*/}: $errores error(es)
+    [ "${errores:-0}" -gt 0 ] || continue
+    nombre=${archivo##*/}
+    # Lo que detecta la vigilancia no puede esperar.
+    [ "$nombre" = v-vigia ] && urgencia=critical
+    detalle=$(tail -n +2 "$archivo" | head -n 4)
+    resumen="$resumen${detalle:-${nombre%-semanal}: $errores error(es)}
 "
 done
 
 [ -n "$resumen" ] || { rm -f "$visto"; exit 0; }
-# No repetir el mismo aviso cada hora. $() quita el salto de linea final.
-resumen=$(printf '%s' "$resumen")
-[ "$resumen" = "$(cat "$visto" 2>/dev/null)" ] && exit 0
-notify-send -a "V-OS" -i dialog-warning "V-OS encontro problemas" \
+# $() quita el salto de linea final; awk quita los repetidos.
+resumen=$(printf '%s' "$resumen" | awk '!ya[$0]++')
+mkdir -p "${visto%/*}"
+# Solo se avisa si hay algo que no estaba la vez anterior.
+if [ -f "$visto" ] && ! printf '%s\n' "$resumen" | grep -qvxFf "$visto"; then
+    printf '%s\n' "$resumen" > "$visto"
+    exit 0
+fi
+notify-send -a "V-OS" -u "$urgencia" -i dialog-warning "V-OS encontro problemas" \
     "$resumen
 Abri \"Salud del sistema\" para ver el detalle." || exit 0
-mkdir -p "${visto%/*}"
-printf '%s' "$resumen" > "$visto"
+printf '%s\n' "$resumen" > "$visto"

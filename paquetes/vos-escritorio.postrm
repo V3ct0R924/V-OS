@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+f=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml
+case "$1" in
+remove | abort-install | disappear)
+    dpkg-divert --package vos-escritorio --remove --rename --divert "$f.debian" "$f"
+    ;;
+esac

@@ -42,6 +42,8 @@ pub struct Hallazgo {
 #[derive(Debug)]
 pub struct Informe {
     pub modulo: &'static str,
+    /// Chequeo semanal: se guarda aparte para que el diario no tape sus hallazgos.
+    pub profundo: bool,
     pub hallazgos: Vec<Hallazgo>,
 }
 
@@ -49,6 +51,7 @@ impl Informe {
     pub fn nuevo(modulo: &'static str) -> Self {
         Self {
             modulo,
+            profundo: false,
             hallazgos: Vec::new(),
         }
     }
@@ -119,17 +122,63 @@ impl Informe {
     /// Muestra el informe y, si hay permisos, lo guarda junto con el estado
     /// que lee el aviso del escritorio.
     pub fn publicar(&self, max_informes: usize) -> ExitCode {
-        let color = std::io::stdout().is_terminal();
-        // No usar print!: si la salida se corta (por ejemplo con `head`) no es un fallo.
-        let _ = write!(std::io::stdout(), "{}", self.texto(color));
-        if let Err(e) = self.guardar(&dir_estado(), max_informes) {
-            eprintln!("(No se guardo el informe: {e:#}. Proba con sudo.)");
-        }
+        self.mostrar();
+        self.intentar_guardar(max_informes, true);
         ExitCode::from(self.codigo())
     }
 
-    fn guardar(&self, base: &Path, max_informes: usize) -> Result<()> {
-        let dir = base.join(self.modulo).join("informes");
+    /// Para chequeos muy frecuentes: solo dice y guarda algo si hay un problema.
+    pub fn publicar_vigilancia(&self, max_informes: usize) -> ExitCode {
+        if self.codigo() > 0 {
+            self.mostrar();
+        }
+        self.intentar_guardar(max_informes, self.codigo() > 0);
+        ExitCode::from(self.codigo())
+    }
+
+    fn mostrar(&self) {
+        let color = std::io::stdout().is_terminal();
+        // No usar print!: si la salida se corta (por ejemplo con `head`) no es un fallo.
+        let _ = write!(std::io::stdout(), "{}", self.texto(color));
+    }
+
+    fn intentar_guardar(&self, max_informes: usize, con_informe: bool) {
+        if let Err(e) = self.guardar(&dir_estado(), max_informes, con_informe) {
+            eprintln!("(No se guardo el informe: {e:#}. Proba con sudo.)");
+        }
+    }
+
+    fn nombre(&self) -> String {
+        if self.profundo {
+            format!("{}-semanal", self.modulo)
+        } else {
+            self.modulo.to_string()
+        }
+    }
+
+    fn guardar(&self, base: &Path, max_informes: usize, con_informe: bool) -> Result<()> {
+        if con_informe {
+            self.guardar_informe(base, max_informes)?;
+        }
+        // Primera linea: cuentas. Despues, los errores que mostrara el aviso.
+        let mut estado = format!(
+            "{} {}\n",
+            self.contar(Nivel::Error),
+            self.contar(Nivel::Aviso)
+        );
+        for h in self.hallazgos.iter().filter(|h| h.nivel == Nivel::Error) {
+            estado.push_str(&format!("{}\n", h.titulo));
+        }
+        escribir_estado(base, &self.nombre(), &estado)?;
+        // El profundo revisa todo lo del diario: lo anterior queda superado.
+        if self.profundo {
+            escribir_estado(base, self.modulo, "0 0\n")?;
+        }
+        Ok(())
+    }
+
+    fn guardar_informe(&self, base: &Path, max_informes: usize) -> Result<()> {
+        let dir = base.join(self.nombre()).join("informes");
         fs::create_dir_all(&dir)?;
         let fecha = ejecutar("date", &["+%Y%m%d-%H%M%S"])
             .map(|s| s.stdout.trim().to_string())
@@ -142,22 +191,18 @@ impl Informe {
             .mode(0o600)
             .open(dir.join(format!("{fecha}.txt")))?;
         archivo.write_all(self.texto(false).as_bytes())?;
-        rotar(&dir, max_informes)?;
-
-        let estado = base.join("estado");
-        fs::create_dir_all(&estado)?;
-        let ruta = estado.join(self.modulo);
-        fs::write(
-            &ruta,
-            format!(
-                "{} {}\n",
-                self.contar(Nivel::Error),
-                self.contar(Nivel::Aviso)
-            ),
-        )?;
-        fs::set_permissions(&ruta, fs::Permissions::from_mode(0o644))?;
-        Ok(())
+        rotar(&dir, max_informes)
     }
+}
+
+/// Resumen legible por el aviso del escritorio (sin permisos especiales).
+pub fn escribir_estado(base: &Path, nombre: &str, texto: &str) -> Result<()> {
+    let dir = base.join("estado");
+    fs::create_dir_all(&dir)?;
+    let ruta = dir.join(nombre);
+    fs::write(&ruta, texto)?;
+    fs::set_permissions(&ruta, fs::Permissions::from_mode(0o644))?;
+    Ok(())
 }
 
 /// Deja solo los `max` archivos mas nuevos (los nombres empiezan por la fecha).
@@ -306,6 +351,23 @@ mod tests {
         assert_eq!(i.codigo(), 1);
         i.error("e");
         assert_eq!(i.codigo(), 2);
+    }
+
+    #[test]
+    fn el_semanal_no_lo_tapa_el_diario() {
+        let base = std::env::temp_dir().join(format!("vestado-{}", std::process::id()));
+        let leer = |n: &str| fs::read_to_string(base.join("estado").join(n)).unwrap();
+        let mut diario = Informe::nuevo("m");
+        diario.error("viejo");
+        diario.guardar(&base, 5, false).unwrap();
+        let mut semanal = Informe::nuevo("m");
+        semanal.profundo = true;
+        semanal.error("disco fallando");
+        semanal.guardar(&base, 5, false).unwrap();
+        assert_eq!(leer("m"), "0 0\n");
+        Informe::nuevo("m").guardar(&base, 5, false).unwrap();
+        assert_eq!(leer("m-semanal"), "1 0\ndisco fallando\n");
+        fs::remove_dir_all(base).unwrap();
     }
 
     #[test]

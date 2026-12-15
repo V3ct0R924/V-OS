@@ -4,4 +4,6 @@ PartOf=graphical-session.target
 
 [Service]
 Type=oneshot
+# Espera a que un chequeo termine de anotar todos sus resultados.
+ExecStartPre=/bin/sleep 5
 ExecStart=/usr/bin/vos-avisos

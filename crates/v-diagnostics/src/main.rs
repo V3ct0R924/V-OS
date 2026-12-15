@@ -7,6 +7,7 @@ use std::process::ExitCode;
 use v_common::{ejecutar, es_root, Conf, Informe, Nivel};
 
 mod causas;
+mod vigia;
 
 #[derive(Parser)]
 #[command(version, about = "Chequeo de salud de V-OS")]
@@ -14,6 +15,9 @@ struct Cli {
     /// Que revisar
     #[arg(value_enum, default_value_t = Parte::Todo)]
     parte: Parte,
+    /// Ademas revisa el arranque anterior, la placa de video y los discos (semanal)
+    #[arg(long)]
+    profundo: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, ValueEnum)]
@@ -24,6 +28,8 @@ enum Parte {
     Registros,
     Recursos,
     Hardware,
+    /// Solo lo grave y reciente; corre cada pocos minutos
+    Vigia,
 }
 
 fn servicios(informe: &mut Informe) {
@@ -72,13 +78,12 @@ fn registros(informe: &mut Informe) {
         return;
     };
     let mut encontradas = 0;
-    for (arranque, texto) in [
-        ("", actual),
-        (
-            " (arranque anterior)",
-            registro(&["-b", "-1", "-p", "warning"]).unwrap_or_default(),
-        ),
-    ] {
+    let anterior = if informe.profundo {
+        registro(&["-b", "-1", "-p", "warning"]).unwrap_or_default()
+    } else {
+        String::new()
+    };
+    for (arranque, texto) in [("", actual), (" (arranque anterior)", anterior)] {
         for c in causas::buscar(&texto) {
             encontradas += 1;
             informe.agregar(
@@ -158,22 +163,40 @@ fn temperatura_maxima() -> Option<i64> {
     maxima
 }
 
-fn recursos(informe: &mut Informe, conf: &Conf) {
-    let umbral_disco = conf.numero("V_DIAGNOSTICS_DISCO", 90);
+/// Particiones llenas segun `df` (`-P` espacio, `-Pi` inodos).
+fn discos_llenos(bandera: &str, umbral: u64) -> Option<Vec<(String, u64)>> {
     // Las imagenes de solo lectura (pendrive live, DVD) siempre estan al 100%.
-    let excluir: Vec<&str> = [
+    let mut args = vec![bandera];
+    for tipo in [
         "tmpfs", "devtmpfs", "squashfs", "overlay", "iso9660", "udf", "efivarfs",
-    ]
-    .iter()
-    .flat_map(|tipo| ["-x", *tipo])
-    .collect();
+    ] {
+        args.extend(["-x", tipo]);
+    }
+    ejecutar("df", &args).map(|s| llenas(&s.stdout, umbral))
+}
+
+/// Opciones de arranque que dejan la PC muy lenta.
+fn frenos(arranque: &str) -> Vec<&str> {
+    arranque
+        .split_whitespace()
+        .filter(|p| matches!(*p, "nosmp" | "nodma" | "maxcpus=1"))
+        .collect()
+}
+
+fn recursos(informe: &mut Informe, conf: &Conf) {
+    let arranque = fs::read_to_string("/proc/cmdline").unwrap_or_default();
+    let lentos = frenos(&arranque);
+    if !lentos.is_empty() {
+        informe.aviso(format!(
+            "Arranque en modo recortado ({}): la PC va a ir muy lenta",
+            lentos.join(", ")
+        ));
+    }
+    let umbral_disco = conf.numero("V_DIAGNOSTICS_DISCO", 90);
     for (bandera, que) in [("-P", "espacio"), ("-Pi", "inodos")] {
-        let mut args = vec![bandera];
-        args.extend_from_slice(&excluir);
-        let Some(s) = ejecutar("df", &args) else {
+        let Some(llenas) = discos_llenos(bandera, umbral_disco) else {
             continue;
         };
-        let llenas = llenas(&s.stdout, umbral_disco);
         for (montaje, pct) in &llenas {
             informe.error(format!("Disco sin {que}: {montaje} al {pct}%"));
         }
@@ -236,10 +259,52 @@ fn hardware(informe: &mut Informe) {
     }
 }
 
+/// Veredicto de `smartctl -H`. `None` si el disco no informa su salud.
+fn salud(texto: &str) -> Option<bool> {
+    let linea = texto
+        .lines()
+        .find(|l| l.contains("overall-health") || l.starts_with("SMART Health Status"))?;
+    let valor = linea.rsplit(':').next()?.trim();
+    Some(valor == "PASSED" || valor == "OK")
+}
+
+fn discos(informe: &mut Informe) {
+    let Some(lista) = ejecutar("lsblk", &["-dno", "NAME,TYPE"]) else {
+        return;
+    };
+    for linea in lista.stdout.lines() {
+        let Some((nombre, "disk")) = linea.split_once(' ').map(|(n, t)| (n, t.trim())) else {
+            continue;
+        };
+        if nombre.starts_with("zram") {
+            continue;
+        }
+        let ruta = format!("/dev/{nombre}");
+        let Some(s) = ejecutar("smartctl", &["-H", &ruta]) else {
+            informe.info("Falta smartctl: no se revisa la salud de los discos");
+            return;
+        };
+        match salud(&s.stdout) {
+            Some(true) => informe.ok(format!("Disco {nombre}: salud correcta")),
+            Some(false) => informe.error(format!(
+                "Disco {nombre} por fallar: copia tus archivos cuanto antes"
+            )),
+            None => informe.info(format!("Disco {nombre}: no informa su salud")),
+        }
+    }
+}
+
 fn main() -> Result<ExitCode> {
-    let parte = Cli::parse().parte;
+    let Cli { parte, profundo } = Cli::parse();
     let conf = Conf::cargar("diagnostics.conf")?;
+    let max = conf.numero("V_DIAGNOSTICS_MAX_INFORMES", 30) as usize;
+    if parte == Parte::Vigia {
+        let mut informe = Informe::nuevo("v-vigia");
+        vigia::vigilar(&mut informe);
+        return Ok(informe.publicar_vigilancia(max));
+    }
     let mut informe = Informe::nuevo("v-diagnostics");
+    informe.profundo = profundo;
     let toca = |p: Parte| parte == Parte::Todo || parte == p;
     if toca(Parte::Servicios) {
         servicios(&mut informe);
@@ -250,10 +315,11 @@ fn main() -> Result<ExitCode> {
     if toca(Parte::Recursos) {
         recursos(&mut informe, &conf);
     }
-    if toca(Parte::Hardware) {
+    if parte == Parte::Hardware || (parte == Parte::Todo && profundo) {
         hardware(&mut informe);
+        discos(&mut informe);
     }
-    Ok(informe.publicar(conf.numero("V_DIAGNOSTICS_MAX_INFORMES", 30) as usize))
+    Ok(informe.publicar(max))
 }
 
 #[cfg(test)]
@@ -267,6 +333,22 @@ mod tests {
         assert_eq!(llenas(df, 90), [("/".to_string(), 95)]);
         let mem = "MemTotal: 1000 kB\nMemFree: 1 kB\nMemAvailable: 250 kB\n";
         assert_eq!(memoria(mem), Some(75));
+    }
+
+    #[test]
+    fn detecta_arranque_recortado() {
+        assert_eq!(frenos("boot=live nodma nosmp vga=788"), ["nodma", "nosmp"]);
+        assert!(frenos("boot=live components quiet").is_empty());
+    }
+
+    #[test]
+    fn veredicto_de_smart() {
+        let bien = "SMART overall-health self-assessment test result: PASSED\n";
+        let mal = "SMART overall-health self-assessment test result: FAILED!\n";
+        assert_eq!(salud(bien), Some(true));
+        assert_eq!(salud(mal), Some(false));
+        assert_eq!(salud("SMART Health Status: OK\n"), Some(true));
+        assert_eq!(salud("Unknown USB bridge\n"), None);
     }
 
     #[test]

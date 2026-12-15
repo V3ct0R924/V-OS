@@ -50,9 +50,13 @@ for p in v-guard v-validator v-diagnostics; do
     poner vos-modulos "usr/bin/$p" "$binarios/$p"
     for u in service timer; do mover vos-modulos "usr/lib/systemd/system/$p.$u"; done
 done
+for u in vos-vigia vos-semanal; do
+    for t in service timer; do mover vos-modulos "usr/lib/systemd/system/$u.$t"; done
+done
+mover vos-modulos usr/lib/systemd/system/smartmontools.service.d/vos.conf
 for c in guard.conf validator.conf diagnostics.conf; do poner vos-modulos "etc/v-os/$c" "config/$c"; done
 for p in vos-salud vos-avisos vos-diagnostico; do mover vos-modulos "usr/bin/$p"; done
-for u in service timer; do mover vos-modulos "usr/lib/systemd/user/vos-avisos.$u"; done
+for u in service timer path; do mover vos-modulos "usr/lib/systemd/user/vos-avisos.$u"; done
 for a in vos-salud vos-diagnostico; do mover vos-modulos "usr/share/applications/$a.desktop"; done
 mover vos-modulos etc/apt/apt.conf.d/90vos-validator
 
@@ -109,13 +113,13 @@ Section: admin
 Priority: optional
 Description: $4
 FIN
-    for guion in postinst prerm triggers; do
+    for guion in preinst postinst prerm postrm triggers; do
         [ -f "paquetes/$1.$guion" ] && cp "paquetes/$1.$guion" "$dir/DEBIAN/$guion"
     done
     find "$dir" -type d -exec chmod 755 {} +
     find "$dir" -type f -exec chmod 644 {} +
     [ -d "$dir/usr/bin" ] && chmod 755 "$dir"/usr/bin/*
-    for guion in postinst prerm; do
+    for guion in preinst postinst prerm postrm; do
         [ -f "$dir/DEBIAN/$guion" ] && chmod 755 "$dir/DEBIAN/$guion"
     done
     # Lo que esta en /etc respeta tus cambios al actualizar.
@@ -126,7 +130,7 @@ FIN
 }
 
 empaquetar vector-core amd64 "libc6, libgcc-s1, systemd" "Vector Core y su chequeo"
-empaquetar vos-modulos amd64 "libc6, libgcc-s1, systemd, pciutils, libnotify-bin, sudo, konsole" \
+empaquetar vos-modulos amd64 "libc6, libgcc-s1, systemd, pciutils, libnotify-bin, sudo, konsole, smartmontools" \
     "Modulos de V-OS: integridad, validacion y diagnostico"
 empaquetar vos-escritorio all \
     "plasma-desktop, plasma-workspace, sddm, plymouth, plymouth-themes, konsole, fontconfig, initramfs-tools" \

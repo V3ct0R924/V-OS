@@ -1,0 +1,9 @@
+[Unit]
+Description=V-OS: Vigilancia de problemas graves (cada 10 minutos)
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=10min
+
+[Install]
+WantedBy=timers.target

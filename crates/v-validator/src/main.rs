@@ -19,7 +19,11 @@ struct Cli {
 #[derive(Subcommand)]
 enum Orden {
     /// Revisa la configuracion actual (por defecto)
-    Check,
+    Check {
+        /// Ademas revisa dependencias, sudo, SSH, Flatpak y video (semanal)
+        #[arg(long)]
+        profundo: bool,
+    },
     /// Guarda la lista de paquetes antes de actualizar (apt lo hace solo)
     Pre {
         #[arg(long)]
@@ -136,12 +140,6 @@ fn revisar(informe: &mut Informe) {
     } else {
         informe.ok(format!("{repos} repositorios APT activos"));
     }
-    validar(
-        informe,
-        "El arbol de dependencias",
-        "apt-get",
-        &["check", "-qq", "-o", "Debug::NoLocking=1"],
-    );
     match ejecutar("dpkg", &["--audit"]) {
         Some(s) if s.stdout.trim().is_empty() => informe.ok("No hay paquetes a medio instalar"),
         Some(s) => informe.agregar(
@@ -153,6 +151,20 @@ fn revisar(informe: &mut Informe) {
     }
 
     validar(informe, "/etc/fstab", "findmnt", &["--verify"]);
+    let hosts = fs::read_to_string("/etc/hosts").unwrap_or_default();
+    if !hosts.contains("localhost") {
+        informe.error("/etc/hosts no define localhost");
+    }
+    if !informe.profundo {
+        return;
+    }
+
+    validar(
+        informe,
+        "El arbol de dependencias",
+        "apt-get",
+        &["check", "-qq", "-o", "Debug::NoLocking=1"],
+    );
     if es_root() {
         validar(informe, "La configuracion de sudo", "visudo", &["-c", "-q"]);
         if Path::new("/usr/sbin/sshd").exists() && Path::new("/run/sshd").exists() {
@@ -165,10 +177,6 @@ fn revisar(informe: &mut Informe) {
         }
     } else {
         informe.info("Sin root no se revisan sudo ni SSH");
-    }
-    let hosts = fs::read_to_string("/etc/hosts").unwrap_or_default();
-    if !hosts.contains("localhost") {
-        informe.error("/etc/hosts no define localhost");
     }
 
     if let Some(s) = ejecutar("flatpak", &["remotes", "--columns=name"]) {
@@ -215,10 +223,14 @@ fn anotar(silencioso: bool, cambios: &[String]) -> Result<()> {
 fn main() -> Result<ExitCode> {
     let dir = dir_estado().join("v-validator");
     let antes = dir.join("antes.tsv");
-    match Cli::parse().orden.unwrap_or(Orden::Check) {
-        Orden::Check => {
+    match Cli::parse()
+        .orden
+        .unwrap_or(Orden::Check { profundo: false })
+    {
+        Orden::Check { profundo } => {
             let conf = Conf::cargar("validator.conf")?;
             let mut informe = Informe::nuevo("v-validator");
+            informe.profundo = profundo;
             revisar(&mut informe);
             Ok(informe.publicar(conf.numero("V_VALIDATOR_MAX_INFORMES", 30) as usize))
         }

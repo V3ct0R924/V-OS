@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+# La pantalla de bloqueo de V-OS reemplaza a la de plasma-desktop sin pisarla.
+f=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    dpkg-divert --package vos-escritorio --add --rename --divert "$f.debian" "$f"
+fi

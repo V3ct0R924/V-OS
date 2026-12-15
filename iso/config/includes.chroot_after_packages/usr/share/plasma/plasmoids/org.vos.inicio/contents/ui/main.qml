@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.taskmanager as TaskManager
+import org.kde.plasma.plasma5support as P5Support
 import "file:///usr/share/vos/qml" as VOS
 
 PlasmoidItem {
@@ -13,6 +14,11 @@ PlasmoidItem {
     Plasmoid.onActivated: menu.alternar()
 
     TaskManager.VirtualDesktopInfo { id: escritorios }
+    P5Support.DataSource {
+        id: ejecutar
+        engine: "executable"
+        onNewData: (orden) => disconnectSource(orden)
+    }
     TaskManager.TasksModel {
         id: tareas
         groupMode: TaskManager.TasksModel.GroupDisabled
@@ -49,7 +55,9 @@ PlasmoidItem {
                     model: escritorios.desktopIds
                     delegate: Rectangle {
                         property bool actual: modelData === escritorios.currentDesktop
-                        width: 24; height: 22; radius: 6
+                        width: actual ? 34 : 24; height: 22; radius: 6
+                        Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                        Behavior on color { ColorAnimation { duration: 160 } }
                         color: actual ? "#29313d" : "transparent"
                         border.color: actual ? "#666c9dce" : "transparent"
                         Text {
@@ -57,7 +65,7 @@ PlasmoidItem {
                             color: parent.actual ? "#dce3eb" : "#8995a5"
                             font.family: "Source Code Pro"; font.pixelSize: 11; font.weight: Font.Medium
                         }
-                        MouseArea { anchors.fill: parent; onClicked: escritorios.requestActivate(modelData) }
+                        MouseArea { anchors.fill: parent; onClicked: ejecutar.connectSource("dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.setCurrentDesktop int32:" + (index + 1)) }
                     }
                 }
             }

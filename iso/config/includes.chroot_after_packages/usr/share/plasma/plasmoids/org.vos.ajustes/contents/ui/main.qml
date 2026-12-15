@@ -45,6 +45,7 @@ PlasmoidItem {
         var g = Plasmoid.containment.screenGeometry
         panel.x = g.x + g.width - 390 - 24
         panel.y = g.y + 36 + 16
+        llegada.restart()
         panel.visible = true
         panel.requestActivate()
     }
@@ -58,6 +59,9 @@ PlasmoidItem {
         property bool encendido: false
         signal pulsado()
         width: 174; height: 62; radius: 12
+        scale: toque.pressed ? 0.95 : 1
+        Behavior on scale { NumberAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: 180 } }
         color: encendido ? "#80094a76" : "#171c24"
         border.color: encendido ? "#806c9dce" : "#2c3139"
         VOS.Icono { nombre: parent.icono; width: 20; height: 20; x: 12; anchors.verticalCenter: parent.verticalCenter; tinta: parent.encendido ? "#6c9dce" : "#8995a5" }
@@ -66,7 +70,7 @@ PlasmoidItem {
             Text { text: titulo; color: "#dce3eb"; font.family: "Instrument Sans"; font.pixelSize: 13; font.weight: Font.Medium }
             Text { width: parent.width; elide: Text.ElideRight; text: detalle; color: "#8995a5"; font.family: "Instrument Sans"; font.pixelSize: 12 }
         }
-        MouseArea { anchors.fill: parent; onClicked: parent.pulsado() }
+        MouseArea { id: toque; anchors.fill: parent; onClicked: parent.pulsado() }
     }
 
     PlasmaCore.Dialog {
@@ -77,6 +81,13 @@ PlasmoidItem {
         backgroundHints: PlasmaCore.Dialog.NoBackground
 
         mainItem: Column {
+            id: tarjetas
+            transform: Translate { id: corrimiento }
+            ParallelAnimation {
+                id: llegada
+                NumberAnimation { target: tarjetas; property: "opacity"; from: 0; to: 1; duration: 180 }
+                NumberAnimation { target: corrimiento; property: "x"; from: 40; to: 0; duration: 280; easing.type: Easing.OutExpo }
+            }
             width: 390
             spacing: 12
             Keys.onEscapePressed: panel.visible = false
@@ -142,7 +153,10 @@ PlasmoidItem {
                     Rectangle {
                         width: parent.width; height: 8; radius: 4; anchors.verticalCenter: parent.verticalCenter
                         color: "#101216"; border.color: "#2c3139"
-                        Rectangle { width: parent.width * Math.min(1, raiz.volumen); height: 8; radius: 4; color: "#6c9dce" }
+                        Rectangle {
+                            width: parent.width * Math.min(1, raiz.volumen); height: 8; radius: 4; color: "#6c9dce"
+                            Behavior on width { NumberAnimation { duration: 90 } }
+                        }
                     }
                     MouseArea {
                         anchors.fill: parent

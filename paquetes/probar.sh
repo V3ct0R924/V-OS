@@ -11,9 +11,14 @@ v-validator --version
 v-diagnostics --version
 v-guard --version
 v-corecheck --version
-for u in vector-core.service v-guard.timer v-validator.timer v-diagnostics.timer v-corecheck.timer; do
+for u in vector-core.service v-guard.timer v-validator.timer v-diagnostics.timer v-corecheck.timer \
+    vos-vigia.timer vos-semanal.timer smartmontools.service; do
     systemctl is-enabled "$u"
 done
+systemctl --global is-enabled vos-avisos.path
 grep -q '^NAME="V-OS"' /etc/os-release
 [ "$(plymouth-set-default-theme)" = vos ]
+bloqueo=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml
+grep -q 'V-OS\|ideas/UI' "$bloqueo"
+[ -f "$bloqueo.debian" ]
 echo "Instalacion correcta."

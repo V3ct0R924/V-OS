@@ -47,7 +47,7 @@ donde buscar actualizaciones.
 | Paquete | Contiene |
 |---|---|
 | `vector-core` | Vector Core y V-CoreCheck |
-| `vos-modulos` | V-Guard, V-Validator, V-Diagnostics y sus avisos |
+| `vos-modulos` | V-Guard, V-Validator, V-Diagnostics, sus tareas automaticas y avisos |
 | `vos-escritorio` | Tema, widgets, fondos, fuentes, arranque e inicio de sesion |
 | `vos` | Instala los tres y conecta las actualizaciones |
 
@@ -56,6 +56,16 @@ donde buscar actualizaciones.
 Arrancar la PC desde el pendrive en modo live. Si pide usuario: `user`, clave: `live`.
 No usar el instalador hasta que el modo live funcione bien y haya una copia de
 seguridad: instalar puede borrar Windows.
+
+## Escritorio
+
+Barra, dock, lanzador, avisos, bordes de ventana, Alt+Tab y pantalla de bloqueo siguen
+`ideas/UI`. La decoracion de ventanas se genera con `python herramientas/decoracion.py`.
+
+## Si el arranque se traba
+
+El arranque muestra los mensajes a proposito (sin `quiet splash`) mientras se prueba en
+PCs reales: una foto de las ultimas lineas dice donde quedo.
 
 ## vector-core
 
@@ -66,12 +76,24 @@ cargo run -- status
 
 ## Modulos
 
-Cada uno corre solo una vez por dia; si encuentra errores, aparece un aviso.
+Corren solos en segundo plano. Si aparece un error, sale un aviso en el momento.
+
+| Nivel | Cada cuanto | Que mira |
+|---|---|---|
+| Vigilancia | 10 minutos | Disco casi lleno, temperatura peligrosa y errores graves del nucleo |
+| Superficial | Dia | Servicios, registro actual, disco y memoria, archivos criticos, repositorios |
+| Profundo | Semana | Lo anterior, mas todos los paquetes, dependencias, hardware y salud de los discos |
+
+La unica medida automatica: con el disco al 95% borra descargas de apt y registro
+viejo del sistema. Nunca toca tus archivos ni apaga programas.
+
+Usando solo el pendrive live, todo esto empieza de cero en cada arranque: no hay
+historial y el chequeo semanal practicamente no llega a correr.
 
 | Orden | Que hace |
 |---|---|
-| `sudo vos-salud` | Los cuatro chequeos juntos |
-| `sudo v-diagnostics` | Servicios, registro (con causas probables), disco, memoria, video |
+| `sudo vos-salud` | Los cuatro chequeos juntos, a fondo |
+| `sudo v-diagnostics --profundo` | Servicios, registro (con causas probables), disco, memoria, video |
 | `sudo v-validator` | Repositorios, dependencias, fstab, sudo, Flathub, NVIDIA |
 | `sudo v-guard` | Archivos criticos modificados, borrados o nuevos |
 | `sudo v-guard init` | Aceptar el estado actual despues de un cambio tuyo |

@@ -26,4 +26,15 @@ plasma-apply-colorscheme VOS
 # KDE pone su tema por encima de los ajustes del sistema: hay que elegir el nuestro.
 plasma-apply-desktoptheme vos
 /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons vos
+# Ventanas y Alt+Tab (KDE tambien pone los suyos por encima de los del sistema).
+kw() { kwriteconfig6 --file kwinrc --group "$1" --key "$2" "$3"; }
+kw org.kde.kdecoration2 library org.kde.kwin.aurorae
+kw org.kde.kdecoration2 theme __aurorae__svg__VOS
+kw org.kde.kdecoration2 ButtonsOnLeft M
+kw org.kde.kdecoration2 ButtonsOnRight IAX
+kw org.kde.kdecoration2 BorderSize Normal
+kw org.kde.kdecoration2 BorderSizeAuto false
+kw TabBox LayoutName org.vos.selector
+dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure
+
 aplicar && : > "$marca"

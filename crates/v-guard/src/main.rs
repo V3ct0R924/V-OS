@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use v_common::{dir_estado, ejecutar, sha256_archivo, Conf, Informe, Nivel};
+use v_common::{dir_estado, ejecutar, escribir_estado, sha256_archivo, Conf, Informe, Nivel};
 
 const VIGILADOS: &str = "/usr/bin/vector-core /usr/bin/v-guard /usr/bin/v-validator \
 /usr/bin/v-diagnostics /usr/bin/v-corecheck /usr/bin/vos-nvidia /usr/bin/vos-salud \
@@ -24,7 +24,11 @@ struct Cli {
 #[derive(Subcommand)]
 enum Orden {
     /// Compara contra la referencia guardada (por defecto)
-    Check,
+    Check {
+        /// Ademas revisa los archivos de todos los paquetes (semanal)
+        #[arg(long)]
+        profundo: bool,
+    },
     /// Toma el estado actual como referencia (despues de un cambio tuyo)
     Init,
 }
@@ -148,16 +152,28 @@ fn leer_dpkg(salida: &str, ignorar: &[String]) -> Dpkg {
 
 /// Un archivo nuevo o cambiado que coincide con el original de su paquete
 /// viene de una actualizacion, no de una alteracion.
-fn de_paquete(ruta: &Path, dpkg: &Dpkg) -> bool {
-    !dpkg.alteradas.contains(ruta)
-        && ruta
-            .to_str()
-            .and_then(|r| ejecutar("dpkg", &["-S", r]))
-            .is_some_and(|s| s.exito)
+fn de_paquete(ruta: &Path, completo: Option<&Dpkg>) -> bool {
+    let Some(salida) = ruta.to_str().and_then(|r| ejecutar("dpkg", &["-S", r])) else {
+        return false;
+    };
+    let Some(paquete) = dueno(&salida.stdout).filter(|_| salida.exito) else {
+        return false;
+    };
+    match completo {
+        Some(d) => !d.alteradas.contains(ruta),
+        // Sin la revision completa, se verifica solo el paquete duenio.
+        None => ejecutar("dpkg", &["--verify", paquete])
+            .is_some_and(|s| !leer_dpkg(&s.stdout, &[]).alteradas.contains(ruta)),
+    }
+}
+
+/// Primer paquete de una linea de `dpkg -S` ("paq[:arq][, otro]: /ruta").
+fn dueno(salida: &str) -> Option<&str> {
+    salida.lines().next()?.split(": ").next()?.split(',').next()
 }
 
 fn verificar_paquetes(conf: &Conf, informe: &mut Informe) -> Option<Dpkg> {
-    if conf.texto("V_GUARD_PAQUETES", "si") != "si" {
+    if !informe.profundo || conf.texto("V_GUARD_PAQUETES", "si") != "si" {
         return None;
     }
     let Some(salida) = ejecutar("dpkg", &["--verify"]) else {
@@ -214,8 +230,7 @@ fn revisar(conf: &Conf, referencia: &Path, informe: &mut Informe) -> Result<()> 
     let mut paquetes = Vec::new();
     for (tipo, ruta) in comparar(&leer(&fs::read_to_string(referencia)?), &ahora) {
         let linea = format!("{tipo:?}: {}", ruta.display());
-        let actualizado =
-            tipo != Cambio::Borrado && dpkg.as_ref().is_some_and(|d| de_paquete(&ruta, d));
+        let actualizado = tipo != Cambio::Borrado && de_paquete(&ruta, dpkg.as_ref());
         if actualizado {
             paquetes.push(linea);
         } else {
@@ -245,7 +260,9 @@ fn revisar(conf: &Conf, referencia: &Path, informe: &mut Informe) -> Result<()> 
 }
 
 fn main() -> Result<ExitCode> {
-    let orden = Cli::parse().orden.unwrap_or(Orden::Check);
+    let orden = Cli::parse()
+        .orden
+        .unwrap_or(Orden::Check { profundo: false });
     let conf = Conf::cargar("guard.conf")?;
     let referencia = dir_estado().join("v-guard/referencia.sha256");
     match orden {
@@ -257,6 +274,10 @@ fn main() -> Result<ExitCode> {
             escribir(&referencia, &m)?;
             // Una firma anterior ya no corresponde a la referencia nueva.
             let _ = fs::remove_file(referencia.with_extension("sha256.asc"));
+            // Los avisos anteriores ya no corresponden.
+            for nombre in ["v-guard", "v-guard-semanal"] {
+                escribir_estado(&dir_estado(), nombre, "0 0\n")?;
+            }
             println!(
                 "Referencia guardada: {} archivos en {}",
                 m.len(),
@@ -264,8 +285,9 @@ fn main() -> Result<ExitCode> {
             );
             Ok(ExitCode::SUCCESS)
         }
-        Orden::Check => {
+        Orden::Check { profundo } => {
             let mut informe = Informe::nuevo("v-guard");
+            informe.profundo = profundo;
             revisar(&conf, &referencia, &mut informe)?;
             Ok(informe.publicar(conf.numero("V_GUARD_MAX_INFORMES", 30) as usize))
         }
@@ -282,6 +304,13 @@ mod tests {
         let ahora = leer("9\t/a\n3\t/c\n");
         assert_eq!(comparar(&antes, &ahora).len(), 3);
         assert!(comparar(&antes, &antes).is_empty());
+    }
+
+    #[test]
+    fn duenio_de_un_archivo() {
+        assert_eq!(dueno("libc6:amd64: /x\n"), Some("libc6:amd64"));
+        assert_eq!(dueno("a, b: /x\n"), Some("a"));
+        assert_eq!(dueno(""), None);
     }
 
     #[test]

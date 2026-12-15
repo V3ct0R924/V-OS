@@ -1,0 +1,15 @@
+[Unit]
+Description=V-OS: Vigilancia de problemas graves
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/v-diagnostics vigia
+# Corre muy seguido: que no llene el registro.
+LogLevelMax=notice
+# 1 (avisos) y 2 (errores) son resultados del chequeo, no un fallo del servicio.
+SuccessExitStatus=1 2
+StateDirectory=v-os
+Nice=10
+IOSchedulingClass=idle
+ProtectSystem=full
+PrivateTmp=true

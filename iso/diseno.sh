@@ -10,13 +10,13 @@ python3 -c 'import fontTools' 2>/dev/null || apt-get install -y python3-fonttool
 # Iconos de escritorio de versiones anteriores: ahora estan en el menu.
 rm -f config/includes.chroot_after_packages/etc/skel/Desktop/vos-*.desktop
 
-# Fondos. misty_mountains es el predeterminado.
+# Fondos. Veiled_Peaks es el predeterminado.
 origen="../ideas/V-os Wallpapers"
 mkdir -p "$raiz/backgrounds/vos"
-for par in v_os_wallpaper_misty_mountains:montanas v_os_wallpaper_misty_cabin:cabana \
-    v_os_wallpaper_misty_fjord:fiordo v_os_wallpaper:original; do
-    imagen="$origen/${par%:*}/screen.jpeg"
+for par in Veiled_Peaks:montanas Misty_Cabin:cabana Silent_Pier:fiordo Dark_Monolith:original; do
+    imagen="$origen/Wallpaper_${par%:*}.png"
     nombre=${par#*:}
+    [ -f "$imagen" ] || { echo "Falta el fondo $imagen"; exit 1; }
     destino="$raiz/wallpapers/VOS-$nombre"
     mkdir -p "$destino/contents/images"
     convert "$imagen" -resize '1920x1080^' -gravity center -extent 1920x1080 \

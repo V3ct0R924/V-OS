@@ -10,6 +10,7 @@ firmware-amd-graphics
 firmware-realtek
 firmware-iwlwifi
 pciutils
+smartmontools
 libnotify-bin
 gnupg
 usbutils

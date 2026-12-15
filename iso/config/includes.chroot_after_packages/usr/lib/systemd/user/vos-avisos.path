@@ -1,0 +1,9 @@
+[Unit]
+Description=Avisa apenas un chequeo de V-OS encuentra algo
+PartOf=graphical-session.target
+
+[Path]
+PathChanged=/var/lib/v-os/estado
+
+[Install]
+WantedBy=graphical-session.target

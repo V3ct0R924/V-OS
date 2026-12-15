@@ -1,10 +1,12 @@
 #!/bin/sh
-# Corre los cuatro chequeos de V-OS y muestra los resultados.
+# Corre a fondo los cuatro chequeos de V-OS y muestra los resultados.
 [ "$(id -u)" -eq 0 ] || exec sudo "$0" "$@"
 
 peor=0
 for modulo in v-diagnostics v-validator v-guard v-corecheck; do
-    "${VOS_BIN:-/usr/bin}/$modulo" check
+    fondo=--profundo
+    [ "$modulo" = v-corecheck ] && fondo=
+    "${VOS_BIN:-/usr/bin}/$modulo" check $fondo
     codigo=$?
     [ "$codigo" -gt "$peor" ] && peor=$codigo
     echo
