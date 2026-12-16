@@ -1,4 +1,4 @@
-// Reloj central: "dom 13 dic · 14:28".
+// Reloj central (Nocturne): "mar 15 dic · 14:30" en monoespaciada.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
@@ -16,9 +16,10 @@ PlasmoidItem {
         Text {
             id: hora
             anchors.centerIn: parent
-            text: parent.ahora.toLocaleDateString(Qt.locale("es_AR"), "ddd d MMM").replace(/\./g, "")
+            text: parent.ahora.toLocaleDateString(Qt.locale("es_AR"), "ddd d MMM").replace(/\./g, "").toLowerCase()
                   + " · " + Qt.formatTime(parent.ahora, "HH:mm")
-            color: "#dce3eb"; font.family: "Instrument Sans"; font.pixelSize: 13; font.weight: Font.Medium
+            color: "#e6e0f2fe"; font.family: "JetBrains Mono"; font.pixelSize: 12; font.weight: Font.Light
+            font.letterSpacing: 0.4
         }
     }
 }

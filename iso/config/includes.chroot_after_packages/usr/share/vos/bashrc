@@ -1,0 +1,7 @@
+# Bash para la terminal de V-OS: carga lo de siempre y cambia el prompt (Nocturne).
+[ -f /etc/bash.bashrc ] && . /etc/bash.bashrc
+[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
+
+# usuario@equipo ~ ❯   (en cian; la flecha pasa a rojo si el ultimo comando fallo)
+__vos_flecha() { [ "$?" -eq 0 ] && printf '\033[38;2;125;211;252m' || printf '\033[38;2;255;137;125m'; }
+PS1='\[\e[38;2;125;211;252m\]\u@\h \[\e[38;2;224;242;254m\]\w \[$(__vos_flecha)\]❯\[\e[0m\] '

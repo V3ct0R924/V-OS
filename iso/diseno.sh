@@ -4,16 +4,13 @@ set -euo pipefail
 cd "$(dirname "$0")"
 raiz=config/includes.chroot_after_packages/usr/share
 
-# Para generar las fuentes. Corre como root dentro del contenedor de la ISO.
-python3 -c 'import fontTools' 2>/dev/null || apt-get install -y python3-fonttools
-
 # Iconos de escritorio de versiones anteriores: ahora estan en el menu.
 rm -f config/includes.chroot_after_packages/etc/skel/Desktop/vos-*.desktop
 
-# Fondos. Veiled_Peaks es el predeterminado.
+# Fondos. Arctic_Observatory (Nocturne) es el predeterminado.
 origen="../ideas/V-os Wallpapers"
 mkdir -p "$raiz/backgrounds/vos"
-for par in Veiled_Peaks:montanas Misty_Cabin:cabana Silent_Pier:fiordo Dark_Monolith:original; do
+for par in Arctic_Observatory:observatorio Veiled_Peaks:montanas Misty_Cabin:cabana Silent_Pier:fiordo Dark_Monolith:original; do
     imagen="$origen/Wallpaper_${par%:*}.png"
     nombre=${par#*:}
     [ -f "$imagen" ] || { echo "Falta el fondo $imagen"; exit 1; }
@@ -23,54 +20,31 @@ for par in Veiled_Peaks:montanas Misty_Cabin:cabana Silent_Pier:fiordo Dark_Mono
         "$destino/contents/images/1920x1080.png"
     printf '{"KPlugin":{"Id":"VOS-%s","Name":"V-OS %s"}}\n' "$nombre" "$nombre" >"$destino/metadata.json"
 done
-cp "$raiz/wallpapers/VOS-montanas/contents/images/1920x1080.png" "$raiz/backgrounds/vos/fondo.png"
+cp "$raiz/wallpapers/VOS-observatorio/contents/images/1920x1080.png" "$raiz/backgrounds/vos/fondo.png"
 
-# Esquema de colores de KDE.
-texto=220,227,235 apagado=137,149,165 azul=108,157,206
+# Esquema de colores de KDE (Nocturne).
+texto=224,242,254 apagado=150,190,210 azul=125,211,252
 seccion() { # nombre fondo fondo_alterno texto
     printf '[Colors:%s]\nBackgroundNormal=%s\nBackgroundAlternate=%s\n' "$1" "$2" "$3"
     printf 'ForegroundNormal=%s\nForegroundInactive=%s\n' "$4" "$apagado"
-    printf 'ForegroundActive=%s\nForegroundLink=%s\nForegroundVisited=%s\n' "$azul" "$azul" 164,142,184
+    printf 'ForegroundActive=%s\nForegroundLink=%s\nForegroundVisited=%s\n' "$azul" "$azul" 190,170,240
     printf 'ForegroundNegative=255,137,125\nForegroundNeutral=244,189,106\nForegroundPositive=110,231,183\n'
     printf 'DecorationFocus=%s\nDecorationHover=%s\n\n' "$azul" "$azul"
 }
 mkdir -p "$raiz/color-schemes"
 {
-    printf '[General]\nColorScheme=VOS\nName=V-OS\n\n'
-    seccion Window 27,32,40 23,28,36 $texto
-    seccion View 23,28,36 27,32,40 $texto
-    seccion Button 41,49,61 55,72,91 $texto
-    seccion Header 27,32,40 23,28,36 $texto
-    seccion Tooltip 27,32,40 23,28,36 $texto
-    seccion Complementary 16,18,22 27,32,40 $texto
-    seccion Selection $azul 9,74,118 0,29,52
-    printf '[WM]\nactiveBackground=27,32,40\nactiveForeground=%s\n' $texto
-    printf 'inactiveBackground=23,28,36\ninactiveForeground=%s\n' $apagado
+    printf '[General]\nColorScheme=VOS\nName=V-OS Nocturne\n\n'
+    seccion Window 10,29,38 8,24,32 $texto
+    seccion View 5,15,20 10,29,38 $texto
+    seccion Button 18,45,58 25,60,76 $texto
+    seccion Header 10,29,38 8,24,32 $texto
+    seccion Tooltip 10,29,38 8,24,32 $texto
+    seccion Complementary 5,15,20 10,29,38 $texto
+    seccion Selection $azul 18,60,84 4,32,46
+    printf '[WM]\nactiveBackground=10,29,38\nactiveForeground=%s\n' $texto
+    printf 'inactiveBackground=8,24,32\ninactiveForeground=%s\n' $apagado
 } >"$raiz/color-schemes/VOS.colors"
 
-# Fuentes de la guia (licencia OFL), desde el repositorio de Google Fonts.
-# Son variables; Qt las muestra mal, asi que se generan pesos fijos.
-fuentes="$raiz/fonts/truetype/vos"
-mkdir -p "$fuentes"
-temporal=$(mktemp -d)
-bajar() {
-    curl -fsSL --retry 3 -o "$temporal/$2" "https://raw.githubusercontent.com/google/fonts/main/ofl/$1"
-}
-fijar() { # archivo peso nombre [ejes]
-    python3 -m fontTools.varLib.instancer "$temporal/$1" "wght=$2" ${4:+"$4"} \
-        --update-name-table -q -o "$fuentes/$3.ttf"
-}
-bajar 'instrumentsans/InstrumentSans%5Bwdth%2Cwght%5D.ttf' instrument.ttf
-bajar 'redhattext/RedHatText%5Bwght%5D.ttf' redhat.ttf
-bajar 'sourcecodepro/SourceCodePro%5Bwght%5D.ttf' source.ttf
-for peso in 400 500 600; do
-    fijar instrument.ttf $peso InstrumentSans-$peso wdth=100
-    fijar redhat.ttf $peso RedHatText-$peso
-    fijar source.ttf $peso SourceCodePro-$peso
-    python3 nombres.py "$fuentes/InstrumentSans-$peso.ttf" "Instrument Sans" $peso
-    python3 nombres.py "$fuentes/RedHatText-$peso.ttf" "Red Hat Text" $peso
-    python3 nombres.py "$fuentes/SourceCodePro-$peso.ttf" "Source Code Pro" $peso
-done
-rm -rf "$temporal"
+# Fuentes: Inter y JetBrains Mono vienen de los paquetes fonts-inter y fonts-jetbrains-mono.
 
 install -D -m 644 logo.svg "$raiz/icons/hicolor/scalable/apps/vos.svg"

@@ -1,4 +1,4 @@
-// Izquierda de la barra: logo V-OS, espacios de trabajo y ventana activa.
+// Izquierda de la barra (Nocturne): logo que abre el lanzador, escritorios y selector de ventanas.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
@@ -19,16 +19,6 @@ PlasmoidItem {
         engine: "executable"
         onNewData: (orden) => disconnectSource(orden)
     }
-    TaskManager.TasksModel {
-        id: tareas
-        groupMode: TaskManager.TasksModel.GroupDisabled
-        property string activa: ""
-        function actualizar() {
-            activa = activeTask.valid ? String(data(activeTask, TaskManager.AbstractTasksModel.AppName) || "") : ""
-        }
-        onActiveTaskChanged: actualizar()
-        onDataChanged: actualizar()
-    }
     VOS.Lanzador { id: menu; applet: raiz; pantalla: Plasmoid.containment.screenGeometry }
 
     fullRepresentation: Item {
@@ -36,44 +26,49 @@ PlasmoidItem {
         Layout.preferredWidth: Layout.minimumWidth
         Row {
             id: fila
-            x: 12; anchors.verticalCenter: parent.verticalCenter
+            x: 8; anchors.verticalCenter: parent.verticalCenter
             spacing: 12
             Rectangle {
-                width: marca.implicitWidth + 16; height: 26; radius: 6
-                color: menu.visible || zona.containsMouse ? "#b329313d" : "transparent"
-                Row {
-                    id: marca; anchors.centerIn: parent; spacing: 8
-                    Image { source: "file:///usr/share/icons/hicolor/scalable/apps/vos.svg"; sourceSize: Qt.size(16, 16); anchors.verticalCenter: parent.verticalCenter }
-                    Text { text: "V-OS"; color: "#dce3eb"; font.family: "Red Hat Text"; font.pixelSize: 13; font.weight: Font.Medium }
-                }
+                width: 26; height: 22; radius: 6
+                color: menu.visible || zona.containsMouse ? "#1ae0f2fe" : "transparent"
+                Behavior on color { ColorAnimation { duration: 120 } }
+                Image { anchors.centerIn: parent; source: "file:///usr/share/icons/hicolor/scalable/apps/vos.svg"; sourceSize: Qt.size(14, 14) }
                 MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; onClicked: menu.alternar() }
             }
-            Rectangle { width: 1; height: 14; color: "#2c3139"; anchors.verticalCenter: parent.verticalCenter }
+            Rectangle { width: 1; height: 12; color: "#26e0f2fe"; anchors.verticalCenter: parent.verticalCenter }
             Row {
-                spacing: 4; anchors.verticalCenter: parent.verticalCenter
+                spacing: 6; anchors.verticalCenter: parent.verticalCenter
                 Repeater {
                     model: escritorios.desktopIds
                     delegate: Rectangle {
                         property bool actual: modelData === escritorios.currentDesktop
-                        width: actual ? 34 : 24; height: 22; radius: 6
+                        width: actual ? 16 : 6; height: 6; radius: 3
+                        anchors.verticalCenter: parent.verticalCenter
                         Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-                        Behavior on color { ColorAnimation { duration: 160 } }
-                        color: actual ? "#29313d" : "transparent"
-                        border.color: actual ? "#666c9dce" : "transparent"
-                        Text {
-                            anchors.centerIn: parent; text: index + 1
-                            color: parent.actual ? "#dce3eb" : "#8995a5"
-                            font.family: "Source Code Pro"; font.pixelSize: 11; font.weight: Font.Medium
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                        color: actual ? "#7dd3fc" : (punto.containsMouse ? "#99e0f2fe" : "#4de0f2fe")
+                        MouseArea {
+                            id: punto; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true
+                            onClicked: ejecutar.connectSource("dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.setCurrentDesktop int32:" + (index + 1))
                         }
-                        MouseArea { anchors.fill: parent; onClicked: ejecutar.connectSource("dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.setCurrentDesktop int32:" + (index + 1)) }
                     }
                 }
             }
-            Rectangle { width: 1; height: 14; color: "#2c3139"; anchors.verticalCenter: parent.verticalCenter }
-            Text {
+            Rectangle { width: 1; height: 12; color: "#26e0f2fe"; anchors.verticalCenter: parent.verticalCenter }
+            Rectangle {
+                width: tab.implicitWidth + 16; height: 20; radius: 6
                 anchors.verticalCenter: parent.verticalCenter
-                text: tareas.activa !== "" ? tareas.activa : "Escritorio"
-                color: "#8995a5"; font.family: "Instrument Sans"; font.pixelSize: 12
+                color: ztab.containsMouse ? "#1ae0f2fe" : "transparent"
+                Behavior on color { ColorAnimation { duration: 120 } }
+                Text {
+                    id: tab; anchors.centerIn: parent; text: "alt+tab"
+                    color: ztab.containsMouse ? "#e0f2fe" : "#bfe0f2fe"
+                    font.family: "JetBrains Mono"; font.pixelSize: 11; font.weight: Font.Light
+                }
+                MouseArea {
+                    id: ztab; anchors.fill: parent; hoverEnabled: true
+                    onClicked: ejecutar.connectSource("qdbus6 org.kde.kglobalaccel /component/kwin invokeShortcut 'Walk Through Windows' || dbus-send --session --type=method_call --dest=org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut string:'Walk Through Windows'")
+                }
             }
         }
     }

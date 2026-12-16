@@ -1,0 +1,3 @@
+#!/bin/sh
+# Shell de la terminal de V-OS: bash con el prompt Nocturne.
+exec /bin/bash --rcfile /usr/share/vos/bashrc "$@"

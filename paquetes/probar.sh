@@ -21,4 +21,5 @@ grep -q '^NAME="V-OS"' /etc/os-release
 bloqueo=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml
 grep -q 'V-OS\|ideas/UI' "$bloqueo"
 [ -f "$bloqueo.debian" ]
+[ -f /usr/share/plasma/plasmoids/org.kde.plasma.private.systemtray/contents/ui/ExpanderArrow.qml.debian ]
 echo "Instalacion correcta."

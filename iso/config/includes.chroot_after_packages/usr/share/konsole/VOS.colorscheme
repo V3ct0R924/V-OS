@@ -1,64 +1,70 @@
+[General]
+Description=V-OS Nocturne
+Opacity=0.86
+Blur=true
+
 [Background]
-Color=16,18,22
+Color=5,15,20
 
 [BackgroundIntense]
-Color=16,18,22
+Color=10,29,38
+
+[BackgroundFaint]
+Color=5,15,20
 
 [Foreground]
-Color=220,227,235
+Color=224,242,254
 
 [ForegroundIntense]
-Color=238,241,248
+Color=255,255,255
+
+[ForegroundFaint]
+Color=150,190,210
 
 [Color0]
-Color=41,49,61
+Color=18,45,58
 
 [Color0Intense]
-Color=41,49,61
+Color=70,110,130
 
 [Color1]
 Color=255,137,125
 
 [Color1Intense]
-Color=255,137,125
+Color=255,160,150
 
 [Color2]
 Color=110,231,183
 
 [Color2Intense]
-Color=110,231,183
+Color=140,240,200
 
 [Color3]
 Color=244,189,106
 
 [Color3Intense]
-Color=244,189,106
+Color=250,208,140
 
 [Color4]
-Color=108,157,206
+Color=125,211,252
 
 [Color4Intense]
-Color=108,157,206
+Color=165,225,255
 
 [Color5]
-Color=164,142,184
+Color=190,170,240
 
 [Color5Intense]
-Color=164,142,184
+Color=210,195,250
 
 [Color6]
-Color=126,170,180
+Color=103,232,249
 
 [Color6Intense]
-Color=126,170,180
+Color=150,240,252
 
 [Color7]
-Color=220,227,235
+Color=224,242,254
 
 [Color7Intense]
-Color=220,227,235
-
-[General]
-Description=V-OS
-Blur=true
-Opacity=0.8
+Color=255,255,255

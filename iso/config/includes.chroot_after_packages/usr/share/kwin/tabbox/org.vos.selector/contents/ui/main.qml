@@ -49,21 +49,21 @@ KWin.TabBoxSwitcher {
                     implicitWidth: letras.implicitWidth + 16
                     implicitHeight: letras.implicitHeight + 6
                     radius: 6
-                    color: activa ? "#29313d" : "#99101216"
-                    border.color: activa ? "#666c9dce" : "#2c3139"
+                    color: activa ? "#1a7dd3fc" : "#80050f14"
+                    border.color: activa ? "#997dd3fc" : "#26e0f2fe"
                     Text {
                         id: letras
                         anchors.centerIn: parent
-                        color: parent.activa ? "#dce3eb" : "#8995a5"
-                        font.family: "Source Code Pro"; font.pixelSize: 11
+                        color: parent.activa ? "#e0f2fe" : "#a6e0f2fe"
+                        font.family: "JetBrains Mono"; font.pixelSize: 11
                     }
                 }
 
                 Rectangle {
                     anchors.fill: parent
                     radius: 16
-                    color: "#f01b2028"
-                    border.color: "#596c9dce"
+                    color: "#e60a1d26"
+                    border.color: "#26e0f2fe"
                 }
 
                 ColumnLayout {
@@ -74,16 +74,16 @@ KWin.TabBoxSwitcher {
                     RowLayout {
                         spacing: 8
                         Text {
-                            text: "Cambiar ventana"
-                            color: "#dce3eb"
-                            font.family: "Red Hat Text"; font.pixelSize: 14; font.weight: Font.Medium
+                            text: "ventanas activas"
+                            color: "#e0f2fe"
+                            font.family: "Inter"; font.pixelSize: 14; font.weight: Font.Light
                         }
                         Etiqueta {
                             texto: rejilla.count + (rejilla.count === 1 ? " abierta" : " abiertas")
                         }
                         Item { Layout.fillWidth: true }
-                        Etiqueta { texto: "Alt+Tab" }
-                        Etiqueta { texto: "Esc" }
+                        Etiqueta { texto: "alt+tab" }
+                        Etiqueta { texto: "esc" }
                     }
 
                     GridView {
@@ -133,8 +133,8 @@ KWin.TabBoxSwitcher {
                                     PauseAnimation { duration: Math.min(index, 7) * 35 }
                                     NumberAnimation { target: tarjeta; property: "opacity"; to: 1; duration: 180 }
                                 }
-                                color: celda.elegida ? "#f029313d" : raton.containsMouse ? "#a629313d" : "#bf171c24"
-                                border.color: celda.elegida ? "#996c9dce" : "#2c3139"
+                                color: celda.elegida ? "#e6050f14" : raton.containsMouse ? "#a6050f14" : "#80050f14"
+                                border.color: celda.elegida ? "#7dd3fc" : "#1ae0f2fe"
                                 Behavior on color { ColorAnimation { duration: 120 } }
 
                                 MouseArea {
@@ -155,8 +155,8 @@ KWin.TabBoxSwitcher {
                                     width: parent.width - 24
                                     height: 112
                                     radius: 6
-                                    color: "#b3101216"
-                                    border.color: "#2c3139"
+                                    color: "#99050f14"
+                                    border.color: "#1ae0f2fe"
                                     KWin.WindowThumbnail {
                                         anchors.fill: parent
                                         anchors.margins: 3
@@ -177,8 +177,8 @@ KWin.TabBoxSwitcher {
                                         text: celda.programa
                                         textFormat: Text.PlainText
                                         elide: Text.ElideRight
-                                        color: "#dce3eb"
-                                        font.family: "Instrument Sans"; font.pixelSize: 13; font.weight: Font.Medium
+                                        color: "#e0f2fe"
+                                        font.family: "Inter"; font.pixelSize: 13; font.weight: Font.Light
                                     }
                                     Text {
                                         visible: text !== ""
@@ -186,8 +186,8 @@ KWin.TabBoxSwitcher {
                                         text: celda.detalle
                                         textFormat: Text.PlainText
                                         elide: Text.ElideMiddle
-                                        color: "#8995a5"
-                                        font.family: "Source Code Pro"; font.pixelSize: 11
+                                        color: "#a6e0f2fe"
+                                        font.family: "JetBrains Mono"; font.pixelSize: 11
                                     }
                                 }
 
@@ -195,8 +195,8 @@ KWin.TabBoxSwitcher {
                                     visible: model.closeable && (raton.containsMouse || equis.containsMouse)
                                     anchors { right: parent.right; top: parent.top; margins: 8 }
                                     width: 24; height: 24; radius: 6
-                                    color: equis.containsMouse ? "#66ff897d" : "#e6101216"
-                                    Text { anchors.centerIn: parent; text: "✕"; color: "#dce3eb"; font.pixelSize: 11 }
+                                    color: equis.containsMouse ? "#66ff897d" : "#e6050f14"
+                                    Text { anchors.centerIn: parent; text: "✕"; color: "#e0f2fe"; font.pixelSize: 11 }
                                     MouseArea {
                                         id: equis
                                         anchors.fill: parent
@@ -219,7 +219,7 @@ KWin.TabBoxSwitcher {
                         }
                     }
 
-                    Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: "#2c3139" }
+                    Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: "#26e0f2fe" }
 
                     RowLayout {
                         spacing: 4
@@ -232,7 +232,7 @@ KWin.TabBoxSwitcher {
                                 texto: {
                                     const n = KWin.Workspace.stackingOrder.filter(v =>
                                         v.normalWindow && !v.skipSwitcher && v.desktops.indexOf(modelData) >= 0).length
-                                    return "Escritorio " + (index + 1) + " · " +
+                                    return "ws " + (index + 1) + " · " +
                                         (n === 0 ? "vacío" : n + (n === 1 ? " ventana" : " ventanas"))
                                 }
                             }
@@ -240,9 +240,9 @@ KWin.TabBoxSwitcher {
                         Item { Layout.fillWidth: true }
                         Text {
                             visible: raiz.width > 720
-                            text: "Clic del medio: cerrar"
-                            color: "#8995a5"
-                            font.family: "Source Code Pro"; font.pixelSize: 11
+                            text: "clic del medio: cerrar"
+                            color: "#a6e0f2fe"
+                            font.family: "JetBrains Mono"; font.pixelSize: 11
                         }
                     }
                 }

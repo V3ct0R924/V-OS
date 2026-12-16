@@ -1,8 +1,10 @@
 #!/bin/sh
 set -e
-f=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml
 case "$1" in
 remove | abort-install | disappear)
-    dpkg-divert --package vos-escritorio --remove --rename --divert "$f.debian" "$f"
+    for f in /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml \
+        /usr/share/plasma/plasmoids/org.kde.plasma.private.systemtray/contents/ui/ExpanderArrow.qml; do
+        dpkg-divert --package vos-escritorio --remove --rename --divert "$f.debian" "$f"
+    done
     ;;
 esac

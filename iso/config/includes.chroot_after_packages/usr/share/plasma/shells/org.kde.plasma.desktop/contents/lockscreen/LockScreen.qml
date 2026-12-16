@@ -73,79 +73,53 @@ Item {
     Teclado.KeyState { id: mayusculas; key: Qt.Key_CapsLock }
     PW.KeyboardLayoutSwitcher { id: distribucion; visible: false }
 
-    Rectangle { anchors.fill: parent; color: "#4d101216" }
+    Rectangle { anchors.fill: parent; color: "#8c050f14" }
 
-    // Franja superior
-    Rectangle {
-        width: parent.width; height: 36
-        color: "#b31b2028"
-        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#2c3139" }
-        Row {
-            x: 16; height: parent.height; spacing: 12
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "V-OS"; color: "#dce3eb"
-                font.family: "Red Hat Text"; font.pixelSize: 13; font.weight: Font.DemiBold
-            }
-            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 1; height: 14; color: "#2c3139" }
-            Icono {
-                anchors.verticalCenter: parent.verticalCenter
-                nombre: "lock"; tinta: "#6c9dce"; width: 14; height: 14
-            }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Sesión bloqueada"; color: "#8995a5"
-                font.family: "Source Code Pro"; font.pixelSize: 11
-            }
-        }
-        Row {
-            anchors { right: parent.right; rightMargin: 16 }
-            height: parent.height; spacing: 12
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: String(distribucion.layoutNames.shortName).toUpperCase()
-                color: "#8995a5"
-                font.family: "Source Code Pro"; font.pixelSize: 11
-            }
-            Breeze.Battery { anchors.verticalCenter: parent.verticalCenter }
-        }
+    // Halo cian detras del reloj
+    Image {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height / 2 - height / 2 - 20
+        width: 1000; height: 1000
+        source: "file:///usr/share/vos/qml/halo.png"
+        opacity: 0
+        NumberAnimation on opacity { from: 0; to: 1; duration: 900; easing.type: Easing.OutExpo }
     }
 
     Column {
         id: centro
         anchors.centerIn: parent
-        spacing: 24
+        spacing: 22
         transform: Translate { id: subida }
         ParallelAnimation {
             running: true
             NumberAnimation { target: centro; property: "opacity"; from: 0; to: 1; duration: 450 }
-            NumberAnimation { target: subida; property: "y"; from: 30; to: 0; duration: 600; easing.type: Easing.OutExpo }
+            NumberAnimation { target: subida; property: "y"; from: 24; to: 0; duration: 600; easing.type: Easing.OutExpo }
         }
 
         Column {
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 8
+            spacing: 6
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatTime(root.ahora, "HH:mm")
-                color: "#dce3eb"
-                font.family: "Red Hat Text"; font.pixelSize: 56; font.weight: Font.DemiBold
+                color: "#e0f2fe"
+                font.family: "JetBrains Mono"; font.pixelSize: 64; font.weight: Font.Light
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: root.ahora.toLocaleDateString(root.idioma, "dddd d 'de' MMMM")
-                color: "#dce3eb"
-                font.family: "Instrument Sans"; font.pixelSize: 15
+                text: "v - o s"
+                color: "#a6e0f2fe"
+                font.family: "JetBrains Mono"; font.pixelSize: 11; font.letterSpacing: 8
             }
         }
 
         Rectangle {
             id: tarjeta
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 360; height: cuerpo.implicitHeight + 32
+            width: 320; height: cuerpo.implicitHeight + 40
             radius: 16
-            color: "#e61b2028"
-            border.color: "#2c3139"
+            color: "#d90a1d26"
+            border.color: "#26e0f2fe"
             // La tarjeta niega con la cabeza cuando la clave no es.
             transform: Translate { id: temblor }
             SequentialAnimation {
@@ -158,27 +132,36 @@ Item {
 
             ColumnLayout {
                 id: cuerpo
-                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
-                spacing: 12
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 20 }
+                spacing: 14
 
                 RowLayout {
                     spacing: 12
                     Rectangle {
-                        implicitWidth: 40; implicitHeight: 40; radius: 20
-                        color: "#29313d"; border.color: "#736c9dce"
+                        implicitWidth: 36; implicitHeight: 36; radius: 18
+                        color: "#0a000000"; border.color: "#26e0f2fe"
                         Text {
                             anchors.centerIn: parent
-                            text: root.usuario.charAt(0).toUpperCase()
-                            color: "#dce3eb"; font.family: "Red Hat Text"; font.pixelSize: 16
+                            text: root.usuario.charAt(0).toLowerCase()
+                            color: "#7dd3fc"; font.family: "Inter"; font.pixelSize: 14; font.weight: Font.Light
                         }
                     }
-                    Text {
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        text: root.usuario
-                        textFormat: Text.PlainText
-                        elide: Text.ElideRight
-                        color: "#dce3eb"
-                        font.family: "Red Hat Text"; font.pixelSize: 14; font.weight: Font.Medium
+                        spacing: 1
+                        Text {
+                            Layout.fillWidth: true
+                            text: root.usuario
+                            textFormat: Text.PlainText
+                            elide: Text.ElideRight
+                            color: "#e0f2fe"
+                            font.family: "Inter"; font.pixelSize: 13; font.weight: Font.Light
+                        }
+                        Text {
+                            text: "wayland · bloqueado"
+                            color: "#a6e0f2fe"
+                            font.family: "JetBrains Mono"; font.pixelSize: 11
+                        }
                     }
                 }
 
@@ -186,21 +169,22 @@ Item {
                     spacing: 8
                     Rectangle {
                         Layout.fillWidth: true
-                        implicitHeight: 40; radius: 8
-                        color: "#e6171c24"
-                        border.color: clave.activeFocus ? "#6c9dce" : "#2c3139"
-                        Icono { x: 12; anchors.verticalCenter: parent.verticalCenter; nombre: "lock"; tinta: "#8995a5"; width: 17; height: 17 }
+                        implicitHeight: 36; radius: 8
+                        color: "#e6050f14"
+                        border.width: clave.activeFocus ? 1.5 : 1
+                        border.color: clave.activeFocus ? "#7dd3fc" : "#26e0f2fe"
+                        Behavior on border.color { ColorAnimation { duration: 120 } }
                         TextInput {
                             id: clave
-                            anchors { fill: parent; leftMargin: 40; rightMargin: 40 }
+                            anchors { fill: parent; leftMargin: 12; rightMargin: 38 }
                             verticalAlignment: TextInput.AlignVCenter
                             clip: true
                             focus: true
                             readOnly: espera.running
                             echoMode: root.verClave ? TextInput.Normal : TextInput.Password
                             inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
-                            color: "#dce3eb"; selectionColor: "#6c9dce"
-                            font.family: "Instrument Sans"; font.pixelSize: 14
+                            color: "#e0f2fe"; selectionColor: "#7dd3fc"; selectedTextColor: "#04202e"
+                            font.family: "Inter"; font.pixelSize: 13; font.weight: Font.Light
                             onTextEdited: if (!espera.running) root.aviso = ""
                             onAccepted: root.desbloquear()
                             Keys.onEscapePressed: text = ""
@@ -208,15 +192,15 @@ Item {
                                 anchors.fill: parent
                                 verticalAlignment: Text.AlignVCenter
                                 visible: parent.text === ""
-                                text: "Escribí tu clave"
-                                color: "#8995a5"
+                                text: "contraseña"
+                                color: "#59e0f2fe"
                                 font: parent.font
                             }
                         }
                         Icono {
-                            anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                            anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                             nombre: root.verClave ? "visibility_off" : "visibility"
-                            tinta: "#8995a5"; width: 17; height: 17
+                            tinta: "#a6e0f2fe"; width: 16; height: 16
                             MouseArea {
                                 anchors.fill: parent; anchors.margins: -6
                                 onClicked: { root.verClave = !root.verClave; clave.forceActiveFocus() }
@@ -224,28 +208,39 @@ Item {
                         }
                     }
                     Rectangle {
-                        implicitWidth: 40; implicitHeight: 40; radius: 8
-                        color: flecha.containsMouse ? "#dce3eb" : "#6c9dce"
+                        implicitWidth: 36; implicitHeight: 36; radius: 8
+                        color: flecha.containsMouse ? "#3d7dd3fc" : "#267dd3fc"
+                        border.color: "#4d7dd3fc"
                         scale: flecha.pressed ? 0.92 : 1
                         Behavior on color { ColorAnimation { duration: 120 } }
                         Behavior on scale { NumberAnimation { duration: 100 } }
                         opacity: espera.running ? 0.5 : 1
                         Accessible.role: Accessible.Button
                         Accessible.name: "Desbloquear"
-                        Icono { anchors.centerIn: parent; nombre: "arrow_forward"; tinta: "#001d34"; width: 20; height: 20 }
+                        Icono { anchors.centerIn: parent; nombre: "arrow_forward"; tinta: "#7dd3fc"; width: 17; height: 17 }
                         MouseArea { id: flecha; anchors.fill: parent; hoverEnabled: true; onClicked: root.desbloquear() }
                     }
                 }
 
-                Text {
+                RowLayout {
                     Layout.fillWidth: true
-                    visible: text !== ""
-                    text: [mayusculas.locked ? "Bloq Mayús activado" : "", root.aviso].filter(t => t).join(" · ")
-                    textFormat: Text.PlainText
-                    wrapMode: Text.Wrap
-                    horizontalAlignment: Text.AlignHCenter
-                    color: "#f4bd6a"
-                    font.family: "Instrument Sans"; font.pixelSize: 12
+                    Text {
+                        Layout.fillWidth: true
+                        text: {
+                            var t = [mayusculas.locked ? "bloq mayús activado" : "", root.aviso.toLowerCase()].filter(x => x).join(" · ")
+                            return t !== "" ? t : "escribí tu contraseña"
+                        }
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        color: (root.aviso !== "" || mayusculas.locked) ? "#f4bd6a" : "#a6e0f2fe"
+                        font.family: "JetBrains Mono"; font.pixelSize: 11
+                    }
+                    Text {
+                        text: "entrar"
+                        color: "#7dd3fc"
+                        font.family: "JetBrains Mono"; font.pixelSize: 11
+                        MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: root.desbloquear() }
+                    }
                 }
             }
         }
@@ -256,7 +251,7 @@ Item {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 24 }
         visible: sesion.canSwitchUser || root.suspendToRamSupported
         width: botones.implicitWidth + 24; height: 36; radius: 18
-        color: "#b31b2028"; border.color: "#2c3139"
+        color: "#b31b2028"; border.color: "#26e0f2fe"
 
         component Boton: Rectangle {
             id: boton
@@ -273,8 +268,8 @@ Item {
                 Text {
                     id: letras
                     anchors.verticalCenter: parent.verticalCenter
-                    color: zona.containsMouse ? "#dce3eb" : "#8995a5"
-                    font.family: "Instrument Sans"; font.pixelSize: 11; font.weight: Font.Medium
+                    color: zona.containsMouse ? "#e0f2fe" : "#a6e0f2fe"
+                    font.family: "Inter"; font.pixelSize: 11; font.weight: Font.Light
                 }
             }
             MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; onClicked: boton.pulsado() }

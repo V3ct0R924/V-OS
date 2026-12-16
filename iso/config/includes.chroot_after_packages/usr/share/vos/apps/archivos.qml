@@ -7,24 +7,24 @@ import "file:///usr/share/vos/qml" as VOS
 
 Window {
     id: ventana
-    width: 1040
-    height: 660
+    width: 800
+    height: 480
     minimumWidth: 640
     minimumHeight: 420
     visible: true
-    color: "#101216"
-    title: "Archivos — " + nombreDe(carpeta)
+    color: "#050f14"
+    title: "archivos — " + nombreDe(carpeta)
 
-    readonly property color obsidiana: "#101216"
-    readonly property color grafito: "#1B2028"
-    readonly property color pizarra: "#29313D"
-    readonly property color escarcha: "#DCE3EB"
-    readonly property color apagado: "#8995A5"
-    readonly property color acento: "#6C9DCE"
-    readonly property color sobreAcento: "#001D34"
-    readonly property color contenedor: "#094A76"
-    readonly property color borde: "#2C3139"
-    readonly property color peligro: "#FF897D"
+    readonly property color obsidiana: "#050f14"
+    readonly property color grafito: "#0a1d26"
+    readonly property color pizarra: "#1ae0f2fe"
+    readonly property color escarcha: "#e0f2fe"
+    readonly property color apagado: "#a6e0f2fe"
+    readonly property color acento: "#7dd3fc"
+    readonly property color sobreAcento: "#04202e"
+    readonly property color contenedor: "#267dd3fc"
+    readonly property color borde: "#26e0f2fe"
+    readonly property color peligro: "#ff897d"
 
     property string casa: "/root"
     property string carpeta: ""
@@ -35,6 +35,10 @@ Window {
     property bool seleccionEsCarpeta: false
     property string modo: ""          // "", "nueva", "renombrar"
     property string aviso: ""
+    property string discoNombre: "—"
+    property string discoFs: ""
+    property real discoUsado: 0
+    property real discoTotal: 1
 
     function nombreDe(r) { var p = r.split("/").filter(function (x) { return x }); return p.length ? p[p.length - 1] : "/" }
     function padre(r) { var i = r.lastIndexOf("/"); return i <= 0 ? "/" : r.slice(0, i) }
@@ -67,15 +71,18 @@ Window {
             if (orden.indexOf("#casa") >= 0) {
                 var h = datos["stdout"].trim()
                 if (h) { ventana.casa = h; if (!ventana.carpeta) ventana.ir(Qt.application.arguments.length > 2 && Qt.application.arguments[2].charAt(0) === "/" ? Qt.application.arguments[2] : h, true) }
+            } else if (orden.indexOf("#disco") >= 0) {
+                var d = datos["stdout"].trim().split(/\s+/)
+                if (d.length >= 5) { ventana.discoNombre = d[0].split("/").pop(); ventana.discoFs = d[1]; ventana.discoTotal = parseFloat(d[2]); ventana.discoUsado = parseFloat(d[3]) }
             } else if (orden.indexOf("#fin") >= 0) {
-                ventana.aviso = datos["exit code"] === 0 ? "" : "No se pudo completar la accion."
+                ventana.aviso = datos["exit code"] === 0 ? "" : "no se pudo completar la acción."
                 lista.forceLayout && lista.forceLayout()
                 var c = ventana.carpeta; ventana.carpeta = ""; ventana.carpeta = c
             }
             disconnectSource(orden)
         }
     }
-    Component.onCompleted: sh("echo $HOME #casa")
+    Component.onCompleted: { sh("echo $HOME #casa"); sh("df -T -B1 / | tail -1 #disco") }
 
     function accion(cmd) { sh(cmd + " #fin" + Date.now()) }
     function crear(nombre) { if (nombre) accion("mkdir -p " + q(carpeta + "/" + nombre)); modo = "" }
@@ -87,53 +94,66 @@ Window {
         property bool activo: true
         property color tinta: ventana.escarcha
         signal pulsado()
-        width: 36; height: 36; radius: 8
+        width: 30; height: 30; radius: 6
         opacity: activo ? 1 : 0.35
         color: m.containsMouse && activo ? ventana.pizarra : "transparent"
         Behavior on color { ColorAnimation { duration: 120 } }
-        VOS.Icono { nombre: parent.simbolo; tinta: parent.tinta; implicitWidth: 20; implicitHeight: 20; anchors.centerIn: parent }
+        VOS.Icono { nombre: parent.simbolo; tinta: parent.tinta; implicitWidth: 16; implicitHeight: 16; anchors.centerIn: parent }
         MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (parent.activo) parent.pulsado() }
     }
 
     // ---------- lateral ----------
     Rectangle {
         id: lateral
-        width: 220
+        width: 190
         anchors { top: parent.top; bottom: parent.bottom; left: parent.left }
-        color: "#171C24"
+        color: "#660a1d26"
         Rectangle { width: 1; height: parent.height; anchors.right: parent.right; color: ventana.borde }
-        Text { x: 22; y: 20; text: "LUGARES"; color: ventana.apagado; font.family: "Instrument Sans"; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 1 }
+        Text { x: 20; y: 16; text: "lugares"; color: ventana.apagado; font.family: "JetBrains Mono"; font.pixelSize: 11 }
         Column {
-            anchors { top: parent.top; topMargin: 44; left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }
+            anchors { top: parent.top; topMargin: 38; left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10 }
             spacing: 2
             Repeater {
                 model: [
-                    { t: "Inicio", s: "home", r: "" }, { t: "Escritorio", s: "web_asset", r: "/Escritorio" },
-                    { t: "Documentos", s: "description", r: "/Documentos" }, { t: "Descargas", s: "download", r: "/Descargas" },
-                    { t: "Imagenes", s: "image", r: "/Imagenes" }, { t: "Musica", s: "music_note", r: "/Musica" },
-                    { t: "Videos", s: "videocam", r: "/Videos" }, { t: "Sistema", s: "hard_drive", r: "SIS" }
+                    { t: "inicio", s: "home", r: "" }, { t: "escritorio", s: "web_asset", r: "/Escritorio" },
+                    { t: "documentos", s: "description", r: "/Documentos" }, { t: "descargas", s: "download", r: "/Descargas" },
+                    { t: "imágenes", s: "image", r: "/Imagenes" }, { t: "música", s: "music_note", r: "/Musica" },
+                    { t: "videos", s: "videocam", r: "/Videos" }, { t: "sistema", s: "hard_drive", r: "SIS" }
                 ]
                 delegate: Rectangle {
                     required property var modelData
                     readonly property string destino: modelData.r === "SIS" ? "/" : ventana.casa + modelData.r
-                    width: parent.width; height: 38; radius: 8
-                    color: ventana.carpeta === destino ? ventana.contenedor : (h.containsMouse ? ventana.grafito : "transparent")
+                    width: parent.width; height: 32; radius: 6
+                    border.width: ventana.carpeta === destino ? 1 : 0
+                    border.color: "#407dd3fc"
+                    color: ventana.carpeta === destino ? "#267dd3fc" : (h.containsMouse ? ventana.grafito : "transparent")
                     Behavior on color { ColorAnimation { duration: 120 } }
-                    VOS.Icono { nombre: modelData.s; implicitWidth: 20; implicitHeight: 20; anchors.verticalCenter: parent.verticalCenter; x: 12
-                        tinta: ventana.carpeta === destino ? "#CFE5FF" : ventana.apagado }
-                    Text { x: 44; anchors.verticalCenter: parent.verticalCenter; text: modelData.t
-                        color: ventana.carpeta === destino ? "#CFE5FF" : ventana.escarcha
-                        font.family: "Instrument Sans"; font.pixelSize: 14; font.weight: Font.Medium }
+                    VOS.Icono { nombre: modelData.s; implicitWidth: 16; implicitHeight: 16; anchors.verticalCenter: parent.verticalCenter; x: 12
+                        tinta: ventana.carpeta === destino ? "#e0f2fe" : ventana.apagado }
+                    Text { x: 38; anchors.verticalCenter: parent.verticalCenter; text: modelData.t
+                        color: ventana.carpeta === destino ? "#e0f2fe" : ventana.escarcha
+                        font.family: "Inter"; font.pixelSize: 13; font.weight: Font.Light }
                     MouseArea { id: h; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ventana.ir(destino) }
                 }
             }
         }
         Rectangle {
-            anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 12 }
-            height: 38; radius: 8
+            id: disco
+            anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 10 }
+            height: 44; radius: 8; color: ventana.obsidiana
+            border.width: 1; border.color: ventana.borde
+            Text { x: 12; y: 8; text: ventana.discoNombre; color: ventana.escarcha; font.family: "JetBrains Mono"; font.pixelSize: 11 }
+            Text { anchors.right: parent.right; anchors.rightMargin: 12; y: 8
+                text: (ventana.discoUsado / 1073741824).toFixed(1) + " gb"; color: ventana.acento; font.family: "JetBrains Mono"; font.pixelSize: 11 }
+            Rectangle { x: 12; y: 28; width: parent.width - 24; height: 3; radius: 1.5; color: ventana.pizarra
+                Rectangle { width: parent.width * Math.min(1, ventana.discoUsado / Math.max(1, ventana.discoTotal)); height: parent.height; radius: 1.5; color: ventana.acento } }
+        }
+        Rectangle {
+            anchors { bottom: disco.top; bottomMargin: 6; left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10 }
+            height: 32; radius: 6
             color: hp.containsMouse ? ventana.grafito : "transparent"
-            VOS.Icono { nombre: "delete"; tinta: ventana.apagado; implicitWidth: 20; implicitHeight: 20; anchors.verticalCenter: parent.verticalCenter; x: 12 }
-            Text { x: 44; anchors.verticalCenter: parent.verticalCenter; text: "Papelera"; color: ventana.escarcha; font.family: "Instrument Sans"; font.pixelSize: 14; font.weight: Font.Medium }
+            VOS.Icono { nombre: "delete"; tinta: ventana.apagado; implicitWidth: 16; implicitHeight: 16; anchors.verticalCenter: parent.verticalCenter; x: 12 }
+            Text { x: 38; anchors.verticalCenter: parent.verticalCenter; text: "papelera"; color: ventana.escarcha; font.family: "Inter"; font.pixelSize: 13; font.weight: Font.Light }
             MouseArea { id: hp; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ventana.ir(ventana.casa + "/.local/share/Trash/files") }
         }
     }
@@ -142,27 +162,27 @@ Window {
     Rectangle {
         id: barra
         anchors { top: parent.top; left: lateral.right; right: parent.right }
-        height: 56
+        height: 44
         color: "transparent"
         Rectangle { width: parent.width; height: 1; anchors.bottom: parent.bottom; color: ventana.borde }
         Row {
-            anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+            anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
             spacing: 2
             Boton { simbolo: "arrow_back"; activo: ventana.historial.length > 0; onPulsado: ventana.atras() }
             Boton { simbolo: "arrow_upward"; activo: ventana.carpeta !== "/"; onPulsado: ventana.ir(ventana.padre(ventana.carpeta)) }
         }
         Rectangle {
             id: ruta
-            anchors { left: parent.left; leftMargin: 100; right: acciones.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
-            height: 36; radius: 8; color: ventana.grafito
+            anchors { left: parent.left; leftMargin: 76; right: acciones.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            height: 30; radius: 6; color: ventana.grafito
             border.width: 1; border.color: ventana.borde
             Text { anchors { left: parent.left; leftMargin: 14; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                 text: ventana.carpeta.replace(ventana.casa, "~"); elide: Text.ElideLeft
-                color: ventana.escarcha; font.family: "Source Code Pro"; font.pixelSize: 12 }
+                color: ventana.escarcha; font.family: "JetBrains Mono"; font.pixelSize: 11 }
         }
         Row {
             id: acciones
-            anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
             spacing: 2
             Boton { simbolo: "create_new_folder"; onPulsado: ventana.modo = "nueva" }
             Boton { simbolo: "edit_note"; activo: ventana.seleccion !== ""; onPulsado: ventana.modo = "renombrar" }
@@ -177,16 +197,16 @@ Window {
         visible: ventana.modo !== ""
         z: 5
         anchors { top: barra.bottom; topMargin: 10; horizontalCenter: lista.horizontalCenter }
-        width: 360; height: 112; radius: 12
+        width: 340; height: 112; radius: 8
         color: ventana.grafito; border.width: 1; border.color: ventana.borde
         onVisibleChanged: if (visible) { nombreCampo.text = ventana.modo === "renombrar" ? ventana.nombreDe(ventana.seleccion) : ""; nombreCampo.forceActiveFocus(); nombreCampo.selectAll() }
-        Text { x: 18; y: 14; text: ventana.modo === "nueva" ? "Nueva carpeta" : "Renombrar"; color: ventana.escarcha; font.family: "Instrument Sans"; font.pixelSize: 14; font.weight: Font.Medium }
+        Text { x: 18; y: 14; text: ventana.modo === "nueva" ? "nueva carpeta" : "renombrar"; color: ventana.escarcha; font.family: "Inter"; font.pixelSize: 14; font.weight: Font.Light }
         Rectangle { x: 18; y: 42; width: parent.width - 36; height: 34; radius: 8; color: ventana.obsidiana; border.width: 1; border.color: ventana.acento
             TextInput { id: nombreCampo; anchors { fill: parent; margins: 10 } color: ventana.escarcha; selectionColor: ventana.contenedor
-                font.family: "Instrument Sans"; font.pixelSize: 13; clip: true
+                font.family: "Inter"; font.pixelSize: 13; clip: true
                 onAccepted: ventana.modo === "nueva" ? ventana.crear(text.trim()) : ventana.renombrar(text.trim())
                 Keys.onEscapePressed: ventana.modo = "" } }
-        Text { x: 18; y: 86; text: "Enter para aceptar, Esc para cancelar"; color: ventana.apagado; font.family: "Instrument Sans"; font.pixelSize: 11 }
+        Text { x: 18; y: 86; text: "enter para aceptar · esc para cancelar"; color: ventana.apagado; font.family: "JetBrains Mono"; font.pixelSize: 11 }
     }
 
     // ---------- lista ----------
@@ -202,8 +222,9 @@ Window {
     GridView {
         id: lista
         visible: ventana.cuadricula
-        anchors { top: barra.bottom; left: lateral.right; right: parent.right; bottom: pie.top; margins: 16 }
-        cellWidth: 120; cellHeight: 112
+        anchors { top: barra.bottom; left: lateral.right; right: parent.right; bottom: pie.top; margins: 12 }
+        readonly property int columnas: Math.max(1, Math.floor(width / 176))
+        cellWidth: Math.floor(width / columnas); cellHeight: 64
         clip: true
         model: ventana.cuadricula ? modelo : null
         boundsBehavior: Flickable.StopAtBounds
@@ -212,18 +233,26 @@ Window {
             required property string fileName
             required property string filePath
             required property bool fileIsDir
-            width: 120; height: 112
+            width: lista.cellWidth; height: lista.cellHeight
+            required property var fileSize
             readonly property bool elegido: ventana.seleccion === filePath
-            Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 12
-                color: celda.elegido ? ventana.contenedor : (hc.containsMouse ? ventana.grafito : "transparent")
-                Behavior on color { ColorAnimation { duration: 120 } } }
-            VOS.Icono { nombre: ventana.iconoDe(celda.fileName, celda.fileIsDir); implicitWidth: 40; implicitHeight: 40
-                tinta: celda.fileIsDir ? ventana.acento : (celda.elegido ? "#CFE5FF" : ventana.apagado)
-                anchors.horizontalCenter: parent.horizontalCenter; y: 16 }
-            Text { anchors { left: parent.left; right: parent.right; margins: 10; top: parent.top; topMargin: 66 }
-                text: celda.fileName; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle
-                maximumLineCount: 2; wrapMode: Text.Wrap
-                color: celda.elegido ? "#CFE5FF" : ventana.escarcha; font.family: "Instrument Sans"; font.pixelSize: 12 }
+            Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 8
+                color: celda.elegido ? "#267dd3fc" : (hc.containsMouse ? "#1ae0f2fe" : "#800a1d26")
+                border.width: 1; border.color: celda.elegido ? "#997dd3fc" : (hc.containsMouse ? "#40e0f2fe" : ventana.borde)
+                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on border.color { ColorAnimation { duration: 120 } } }
+            VOS.Icono { nombre: ventana.iconoDe(celda.fileName, celda.fileIsDir); implicitWidth: 18; implicitHeight: 18
+                tinta: celda.fileIsDir ? ventana.acento : (celda.elegido ? "#e0f2fe" : ventana.apagado)
+                x: 18; anchors.verticalCenter: parent.verticalCenter }
+            Column {
+                x: 46; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 62; spacing: 1
+                Text { width: parent.width; text: celda.fileName; elide: Text.ElideMiddle
+                    color: celda.elegido ? "#e0f2fe" : ventana.escarcha; font.family: "Inter"; font.pixelSize: 13; font.weight: Font.Light }
+                Text { width: parent.width; elide: Text.ElideRight
+                    text: celda.fileIsDir ? (celda.fileName.charAt(0) === "." ? "oculta" : "carpeta")
+                          : (celda.fileSize > 1048576 ? (celda.fileSize / 1048576).toFixed(1) + " mb" : Math.max(1, Math.round(celda.fileSize / 1024)) + " kb")
+                    color: ventana.apagado; font.family: "JetBrains Mono"; font.pixelSize: 11 }
+            }
             MouseArea { id: hc; anchors.fill: parent; hoverEnabled: true
                 onClicked: { ventana.seleccion = celda.filePath; ventana.seleccionEsCarpeta = celda.fileIsDir }
                 onDoubleClicked: ventana.abrirItem(celda.filePath, celda.fileIsDir) }
@@ -242,19 +271,19 @@ Window {
             required property bool fileIsDir
             required property var fileSize
             required property date fileModified
-            width: ListView.view.width; height: 40; radius: 8
+            width: ListView.view.width; height: 36; radius: 6
             readonly property bool elegido: ventana.seleccion === filePath
             color: elegido ? ventana.contenedor : (hf.containsMouse ? ventana.grafito : "transparent")
             Behavior on color { ColorAnimation { duration: 120 } }
             VOS.Icono { nombre: ventana.iconoDe(fila.fileName, fila.fileIsDir); implicitWidth: 20; implicitHeight: 20
                 tinta: fila.fileIsDir ? ventana.acento : ventana.apagado; anchors.verticalCenter: parent.verticalCenter; x: 14 }
             Text { x: 46; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 260; elide: Text.ElideRight
-                text: fila.fileName; color: fila.elegido ? "#CFE5FF" : ventana.escarcha; font.family: "Instrument Sans"; font.pixelSize: 13 }
+                text: fila.fileName; color: fila.elegido ? "#e0f2fe" : ventana.escarcha; font.family: "Inter"; font.pixelSize: 13 }
             Text { anchors { right: parent.right; rightMargin: 150; verticalCenter: parent.verticalCenter }
                 text: fila.fileIsDir ? "" : (fila.fileSize > 1048576 ? (fila.fileSize / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(fila.fileSize / 1024)) + " KB")
-                color: ventana.apagado; font.family: "Source Code Pro"; font.pixelSize: 11 }
+                color: ventana.apagado; font.family: "JetBrains Mono"; font.pixelSize: 11 }
             Text { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                text: Qt.formatDate(fila.fileModified, "dd/MM/yyyy"); color: ventana.apagado; font.family: "Source Code Pro"; font.pixelSize: 11 }
+                text: Qt.formatDate(fila.fileModified, "dd/MM/yyyy"); color: ventana.apagado; font.family: "JetBrains Mono"; font.pixelSize: 11 }
             MouseArea { id: hf; anchors.fill: parent; hoverEnabled: true
                 onClicked: { ventana.seleccion = fila.filePath; ventana.seleccionEsCarpeta = fila.fileIsDir }
                 onDoubleClicked: ventana.abrirItem(fila.filePath, fila.fileIsDir) }
@@ -263,16 +292,18 @@ Window {
     Text {
         visible: modelo.count === 0 && modelo.status === FolderListModel.Ready
         anchors.centerIn: lista
-        text: "Esta carpeta esta vacia"; color: ventana.apagado; font.family: "Instrument Sans"; font.pixelSize: 14
+        text: "esta carpeta está vacía"; color: ventana.apagado; font.family: "JetBrains Mono"; font.pixelSize: 12
     }
 
     Rectangle {
         id: pie
         anchors { bottom: parent.bottom; left: lateral.right; right: parent.right }
-        height: 32; color: "transparent"
-        Rectangle { width: parent.width; height: 1; color: ventana.borde }
-        Text { anchors { left: parent.left; leftMargin: 18; verticalCenter: parent.verticalCenter }
+        height: 30; color: "transparent"
+        Rectangle { width: parent.width - 24; x: 12; height: 1; color: ventana.borde }
+        Text { anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
             text: ventana.aviso !== "" ? ventana.aviso : modelo.count + (modelo.count === 1 ? " elemento" : " elementos")
-            color: ventana.aviso !== "" ? ventana.peligro : ventana.apagado; font.family: "Instrument Sans"; font.pixelSize: 12 }
+            color: ventana.aviso !== "" ? ventana.peligro : ventana.apagado; font.family: "JetBrains Mono"; font.pixelSize: 11 }
+        Text { anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+            text: ventana.discoFs; color: ventana.apagado; font.family: "JetBrains Mono"; font.pixelSize: 11 }
     }
 }

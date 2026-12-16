@@ -1,7 +1,10 @@
 #!/bin/sh
 set -e
-# La pantalla de bloqueo de V-OS reemplaza a la de plasma-desktop sin pisarla.
-f=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml
+# Piezas de V-OS que reemplazan a las de KDE sin pisarlas:
+# la pantalla de bloqueo y la flecha de la bandeja.
 if [ "$1" = install ] || [ "$1" = upgrade ]; then
-    dpkg-divert --package vos-escritorio --add --rename --divert "$f.debian" "$f"
+    for f in /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml \
+        /usr/share/plasma/plasmoids/org.kde.plasma.private.systemtray/contents/ui/ExpanderArrow.qml; do
+        dpkg-divert --package vos-escritorio --add --rename --divert "$f.debian" "$f"
+    done
 fi

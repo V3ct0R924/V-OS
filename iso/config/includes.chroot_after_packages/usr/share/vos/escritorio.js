@@ -6,8 +6,8 @@ for (var i = 0; i < viejos.length; i++) {
 
 var barra = new Panel;
 barra.location = "top";
-barra.height = 36;
-barra.floating = false;
+barra.height = 32;
+barra.floating = true;
 barra.opacity = "translucent";
 barra.addWidget("org.vos.inicio");
 barra.addWidget("org.kde.plasma.panelspacer");
@@ -28,7 +28,7 @@ if (interior) {
 
 var dock = new Panel;
 dock.location = "bottom";
-dock.height = 60;
+dock.height = 44;
 dock.floating = true;
 dock.alignment = "center";
 dock.lengthMode = "fit";

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=VS Code
+Comment=Editor de codigo
+Exec=/usr/bin/vos-abrir com.visualstudio.code
+Icon=code
+Categories=Development;TextEditor;

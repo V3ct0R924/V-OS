@@ -26,7 +26,7 @@ BlurStrength=12
 NoiseStrength=2
 
 [Desktops]
-Number=3
+Number=4
 Rows=1
 
 [org.kde.kdecoration2]

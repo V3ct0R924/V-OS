@@ -4,7 +4,7 @@ import org.kde.kirigami as Kirigami
 
 Kirigami.Icon {
     property string nombre
-    property color tinta: "#dce3eb"
+    property color tinta: "#e0f2fe"
     source: Qt.resolvedUrl("../iconos/" + nombre + ".svg")
     isMask: true
     color: tinta

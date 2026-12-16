@@ -14,11 +14,14 @@ A = S + R     # ancho de las columnas laterales
 FRAME = 120   # tramo que se estira
 
 ESTADOS = {
-    "decoration": dict(fondo="#1b2028", op=0.97, borde="#6c9dce", bop=0.38, sombra=0.40),
-    "decoration-inactive": dict(fondo="#171c24", op=0.95, borde="#2c3139", bop=1.0, sombra=0.24),
+    "decoration": dict(fondo="#0a1d26", op=0.95, borde="#e0f2fe", bop=0.15, sombra=0.45),
+    "decoration-inactive": dict(fondo="#081820", op=0.93, borde="#e0f2fe", bop=0.08, sombra=0.26),
 }
 
 defs, grupos = [], []
+
+
+LINEA = ("#e0f2fe", 0.10)
 
 
 def rect(x, y, w, h, color, op=1.0):
@@ -52,7 +55,7 @@ for fila, (estado, c) in enumerate(ESTADOS.items()):
     i = f"g{fila}"
     # --- arriba: toda la barra de titulo, con su linea inferior ---
     alto = S + T
-    sep = rect(0, alto - 1, FRAME, 1, "#2c3139")
+    sep = rect(0, alto - 1, FRAME, 1, *LINEA)
     pieza("top", 100, 0, FRAME, alto,
           rect(0, 0, FRAME, S, grad(f"{i}t", a, x1=0, y1=S, x2=0, y2=0))
           + rect(0, S, FRAME, T - 1, f, op) + rect(0, S, FRAME, 1, b, bop) + sep)
@@ -77,7 +80,7 @@ for fila, (estado, c) in enumerate(ESTADOS.items()):
         return (
             sombra
             + f'<path d="{forma}" fill="{f}" fill-opacity="{op}"/>'
-            + rect(S if izq else 0, alto - 1, R, 1, "#2c3139")
+            + rect(S if izq else 0, alto - 1, R, 1, *LINEA)
             # Relleno y no trazo: un trazo agranda la pieza y deja una costura.
             + f'<path d="{linea}" fill="{b}" fill-opacity="{bop}"/>'
         )
@@ -111,7 +114,7 @@ for fila, (estado, c) in enumerate(ESTADOS.items()):
     maxi = "decoration-maximized" if fila == 0 else "decoration-maximized-inactive"
     grupos.append(
         f'<g id="{maxi}-center" transform="translate(320,{fila * 400})">'
-        f'{rect(0, 0, FRAME, T, f)}{rect(0, T - 1, FRAME, 1, "#2c3139")}</g>'
+        f'{rect(0, 0, FRAME, T, f)}{rect(0, T - 1, FRAME, 1, *LINEA)}</g>'
     )
 
 
@@ -140,11 +143,11 @@ GLIFOS = {
 for nombre, d in GLIFOS.items():
     cerrar = nombre == "close"
     estados = {
-        "active": ("#c2cad4", None),
-        "hover": ("#ff897d" if cerrar else "#dce3eb", ("#ff897d", 0.18) if cerrar else ("#29313d", 1)),
-        "pressed": ("#dce3eb", ("#ff897d", 0.32) if cerrar else ("#37485b", 1)),
-        "inactive": ("#6b7686", None),
-        "deactivated": ("#454d59", None),
+        "active": ("#a9c7d8", None),
+        "hover": ("#ff897d" if cerrar else "#e0f2fe", ("#ff897d", 0.18) if cerrar else ("#e0f2fe", 0.10)),
+        "pressed": ("#e0f2fe", ("#ff897d", 0.32) if cerrar else ("#7dd3fc", 0.20)),
+        "inactive": ("#5b7a8a", None),
+        "deactivated": ("#3a505c", None),
     }
     cuerpo = ""
     for n, (estado, (color, caja)) in enumerate(estados.items()):
@@ -155,8 +158,8 @@ for nombre, d in GLIFOS.items():
     (destino / f"{nombre}.svg").write_text(svg(160, 28, cuerpo))
 
 (destino / "VOSrc").write_text(f"""[General]
-ActiveTextColor=220,227,235,255
-InactiveTextColor=137,149,165,255
+ActiveTextColor=224,242,254,255
+InactiveTextColor=120,150,166,255
 TitleAlignment=Left
 TitleVerticalAlignment=Center
 UseTextShadow=false

@@ -14,6 +14,7 @@ PlasmoidItem {
     id: raiz
     preferredRepresentation: fullRepresentation
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+    property bool desenfoque: true
 
     readonly property var salida: Audio.PreferredDevice.sink
     readonly property real volumen: salida ? salida.volume / Audio.PulseAudio.NormalVolume : 0
@@ -43,34 +44,39 @@ PlasmoidItem {
     function alternar() {
         if (panel.visible) { panel.visible = false; return }
         var g = Plasmoid.containment.screenGeometry
-        panel.x = g.x + g.width - 390 - 24
-        panel.y = g.y + 36 + 16
+        panel.x = g.x + g.width - 328 - 16
+        panel.y = g.y + 56
         llegada.restart()
         panel.visible = true
         panel.requestActivate()
     }
+    function kwinBlur(activo) {
+        desenfoque = activo
+        ejecutar.connectSource("kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled " + (activo ? "true" : "false") +
+            "; dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure")
+    }
 
-    component Titulo: Text { color: "#dce3eb"; font.family: "Red Hat Text"; font.pixelSize: 14; font.weight: Font.Medium }
-    component Tarjeta: Rectangle { width: 390; radius: 16; color: "#f2101216"; border.color: "#2c3139" }
-    component Mosaico: Rectangle {
-        property string icono
-        property string titulo
-        property string detalle
-        property bool encendido: false
-        signal pulsado()
-        width: 174; height: 62; radius: 12
-        scale: toque.pressed ? 0.95 : 1
-        Behavior on scale { NumberAnimation { duration: 120 } }
-        Behavior on color { ColorAnimation { duration: 180 } }
-        color: encendido ? "#80094a76" : "#171c24"
-        border.color: encendido ? "#806c9dce" : "#2c3139"
-        VOS.Icono { nombre: parent.icono; width: 20; height: 20; x: 12; anchors.verticalCenter: parent.verticalCenter; tinta: parent.encendido ? "#6c9dce" : "#8995a5" }
-        Column {
-            x: 42; width: parent.width - 50; anchors.verticalCenter: parent.verticalCenter
-            Text { text: titulo; color: "#dce3eb"; font.family: "Instrument Sans"; font.pixelSize: 13; font.weight: Font.Medium }
-            Text { width: parent.width; elide: Text.ElideRight; text: detalle; color: "#8995a5"; font.family: "Instrument Sans"; font.pixelSize: 12 }
+    component Etiqueta: Text { color: "#a6e0f2fe"; font.family: "JetBrains Mono"; font.pixelSize: 11; font.weight: Font.Light; font.letterSpacing: 1; font.capitalization: Font.AllUppercase }
+    component Interruptor: Item {
+        property string texto
+        property bool activo
+        signal cambiado()
+        width: 296; height: 26
+        Text { text: parent.texto; anchors.verticalCenter: parent.verticalCenter; color: "#e0f2fe"; font.family: "Inter"; font.pixelSize: 12; font.weight: Font.Light }
+        Rectangle {
+            anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+            width: 36; height: 20; radius: 10
+            color: parent.activo ? "#4d7dd3fc" : "#1ae0f2fe"
+            border.width: 1; border.color: parent.activo ? "#997dd3fc" : "#26e0f2fe"
+            Behavior on color { ColorAnimation { duration: 120 } }
+            Rectangle {
+                width: 14; height: 14; radius: 7; y: 3
+                x: parent.parent.activo ? 19 : 3
+                color: parent.parent.activo ? "#7dd3fc" : "#8ce0f2fe"
+                Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            }
         }
-        MouseArea { id: toque; anchors.fill: parent; onClicked: parent.pulsado() }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.cambiado() }
     }
 
     PlasmaCore.Dialog {
@@ -80,126 +86,82 @@ PlasmoidItem {
         hideOnWindowDeactivate: true
         backgroundHints: PlasmaCore.Dialog.NoBackground
 
-        mainItem: Column {
-            id: tarjetas
+        mainItem: Rectangle {
+            id: tarjeta
+            width: 328
+            height: Plasmoid.containment.screenGeometry.height - 56 - 16
+            radius: 16; color: "#d90a1d26"; border.color: "#26e0f2fe"
             transform: Translate { id: corrimiento }
+            Keys.onEscapePressed: panel.visible = false
             ParallelAnimation {
                 id: llegada
-                NumberAnimation { target: tarjetas; property: "opacity"; from: 0; to: 1; duration: 180 }
-                NumberAnimation { target: corrimiento; property: "x"; from: 40; to: 0; duration: 280; easing.type: Easing.OutExpo }
+                NumberAnimation { target: tarjeta; property: "opacity"; from: 0; to: 1; duration: 240 }
+                NumberAnimation { target: corrimiento; property: "x"; from: 24; to: 0; duration: 320; easing.type: Easing.OutCubic }
             }
-            width: 390
-            spacing: 12
-            Keys.onEscapePressed: panel.visible = false
 
-            Tarjeta {
-                height: 266
-                Titulo { x: 17; y: 21; text: "Ajustes rápidos" }
-                Row {
-                    anchors.right: parent.right; anchors.rightMargin: 14; y: 16; spacing: 6
-                    Repeater {
-                        model: ["lock", "tune", "power_settings_new"]
-                        delegate: Rectangle {
-                            width: 28; height: 28; radius: 6
-                            color: b.containsMouse ? "#29313d" : "transparent"
-                            VOS.Icono { nombre: modelData; anchors.centerIn: parent; tinta: "#8995a5" }
-                            MouseArea {
-                                id: b; anchors.fill: parent; hoverEnabled: true
-                                onClicked: {
-                                    if (index === 0) { panel.visible = false; sesion.lock() }
-                                    else if (index === 1) raiz.abrir("vos-ajustes")
-                                    else { panel.visible = false; sesion.requestShutdown() }
-                                }
-                            }
-                        }
-                    }
+            Etiqueta { x: 16; y: 18; text: "control" }
+            Text { anchors.right: parent.right; anchors.rightMargin: 16; y: 17; text: "v-core"; color: "#7dd3fc"; font.family: "JetBrains Mono"; font.pixelSize: 11; font.weight: Font.Light }
+
+            // Volumen
+            Item {
+                x: 16; y: 48; width: 296; height: 36
+                VOS.Icono { id: iconoVol; nombre: raiz.sinSonido ? "volume_off" : "volume_up"; width: 16; height: 16; tinta: "#a6e0f2fe"
+                    MouseArea { anchors.fill: parent; onClicked: if (raiz.salida) raiz.salida.muted = !raiz.salida.muted } }
+                Text { x: 24; text: "volumen"; color: "#e0f2fe"; font.family: "Inter"; font.pixelSize: 12; font.weight: Font.Light }
+                Text { anchors.right: parent.right; text: Math.round(raiz.volumen * 100) + "%"; color: "#a6e0f2fe"; font.family: "JetBrains Mono"; font.pixelSize: 11; font.weight: Font.Light }
+                Rectangle {
+                    y: 24; width: parent.width; height: 3; radius: 2; color: "#80050f14"
+                    Rectangle { width: parent.width * Math.min(1, raiz.volumen); height: 3; radius: 2; color: "#7dd3fc"
+                        Behavior on width { NumberAnimation { duration: 90 } } }
                 }
-                Grid {
-                    x: 17; y: 56; columns: 2; spacing: 8
-                    Mosaico {
-                        icono: conexiones.wirelessHwEnabled ? "wifi" : "lan"
-                        titulo: "Red"
-                        detalle: estadoRed.activeConnections || "Sin conexión"
-                        encendido: detalle !== "Sin conexión"
-                        onPulsado: raiz.abrir("kcmshell6 kcm_networkmanagement")
-                    }
-                    Mosaico {
-                        icono: "bluetooth"; titulo: "Bluetooth"; detalle: "Configurar"
-                        onPulsado: raiz.abrir("kcmshell6 kcm_bluetooth")
-                    }
-                    Mosaico {
-                        icono: "nightlight"; titulo: "Luz nocturna"; detalle: "Configurar"
-                        onPulsado: raiz.abrir("kcmshell6 kcm_nightlight")
-                    }
-                    Mosaico {
-                        icono: "do_not_disturb_on"; titulo: "No molestar"
-                        detalle: raiz.noMolestar ? "Activado" : "Desactivado"
-                        encendido: raiz.noMolestar
-                        onPulsado: {
-                            var hasta = new Date()
-                            if (!raiz.noMolestar) hasta.setFullYear(hasta.getFullYear() + 1)
-                            ajustes.notificationsInhibitedUntil = hasta
-                            ajustes.save()
-                        }
-                    }
-                }
-                // Volumen
-                VOS.Icono {
-                    nombre: raiz.sinSonido ? "volume_off" : "volume_up"; x: 17; y: 220; width: 18; height: 18; tinta: "#8995a5"
-                    MouseArea { anchors.fill: parent; onClicked: if (raiz.salida) raiz.salida.muted = !raiz.salida.muted }
-                }
-                Item {
-                    x: 47; y: 218; width: 278; height: 22
-                    Rectangle {
-                        width: parent.width; height: 8; radius: 4; anchors.verticalCenter: parent.verticalCenter
-                        color: "#101216"; border.color: "#2c3139"
-                        Rectangle {
-                            width: parent.width * Math.min(1, raiz.volumen); height: 8; radius: 4; color: "#6c9dce"
-                            Behavior on width { NumberAnimation { duration: 90 } }
-                        }
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        function poner(px) {
-                            if (raiz.salida) raiz.salida.volume = Math.round(Math.max(0, Math.min(1, px / width)) * Audio.PulseAudio.NormalVolume)
-                        }
-                        onPressed: (m) => poner(m.x)
-                        onPositionChanged: (m) => poner(m.x)
-                    }
-                }
-                Text {
-                    anchors.right: parent.right; anchors.rightMargin: 17; y: 222
-                    text: Math.round(raiz.volumen * 100) + "%"; color: "#8995a5"
-                    font.family: "Source Code Pro"; font.pixelSize: 11
+                MouseArea {
+                    y: 16; width: parent.width; height: 20
+                    function poner(px) { if (raiz.salida) raiz.salida.volume = Math.round(Math.max(0, Math.min(1, px / width)) * Audio.PulseAudio.NormalVolume) }
+                    onPressed: (m) => poner(m.x)
+                    onPositionChanged: (m) => poner(m.x)
                 }
             }
 
-            Tarjeta {
-                height: 56 + (lista.count > 0 ? Math.min(lista.contentHeight, 270) + 8 : 40)
-                Titulo { x: 17; y: 21; text: "Notificaciones" }
-                Text {
-                    anchors.right: parent.right; anchors.rightMargin: 17; y: 23
-                    visible: lista.count > 0
-                    text: "Borrar todo"; color: "#8995a5"; font.family: "Instrument Sans"; font.pixelSize: 11
-                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: avisos.clear(Avisos.Notifications.ClearExpired) }
+            Column {
+                x: 16; y: 100; spacing: 6
+                Interruptor { texto: "luz nocturna"; activo: true; onCambiado: raiz.abrir("kcmshell6 kcm_nightlight") }
+                Interruptor { texto: "desenfoque"; activo: raiz.desenfoque; onCambiado: raiz.kwinBlur(!raiz.desenfoque) }
+                Interruptor {
+                    texto: "no molestar"; activo: raiz.noMolestar
+                    onCambiado: {
+                        var hasta = new Date()
+                        if (!raiz.noMolestar) hasta.setFullYear(hasta.getFullYear() + 1)
+                        ajustes.notificationsInhibitedUntil = hasta
+                        ajustes.save()
+                    }
                 }
-                Text {
-                    x: 17; y: 58; visible: lista.count === 0
-                    text: "No hay notificaciones"; color: "#8995a5"; font.family: "Instrument Sans"; font.pixelSize: 12
-                }
-                ListView {
-                    id: lista
-                    x: 17; y: 56; width: 356; height: Math.min(contentHeight, 270)
-                    spacing: 8; clip: true
-                    model: avisos
-                    delegate: Rectangle {
-                        width: 356; height: textos.implicitHeight + 24; radius: 12
-                        color: "#171c24"; border.color: "#2c3139"
-                        Column {
-                            id: textos; x: 12; y: 12; width: parent.width - 24; spacing: 4
-                            Text { width: parent.width; elide: Text.ElideRight; text: model.summary || model.applicationName; color: "#dce3eb"; font.family: "Instrument Sans"; font.pixelSize: 13; font.weight: Font.Medium }
-                            Text { width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; visible: text !== ""; text: model.body || ""; textFormat: Text.StyledText; color: "#8995a5"; font.family: "Instrument Sans"; font.pixelSize: 12 }
-                        }
+            }
+            Rectangle { x: 16; y: 196; width: 296; height: 1; color: "#26e0f2fe" }
+
+            Text { x: 16; y: 212; text: "notificaciones"; color: "#e0f2fe"; font.family: "Inter"; font.pixelSize: 14; font.weight: Font.Light }
+            Rectangle {
+                x: 112; y: 213; width: 20; height: 18; radius: 9; visible: lista.count > 0
+                color: "#267dd3fc"; border.color: "#667dd3fc"
+                Text { anchors.centerIn: parent; text: lista.count; color: "#7dd3fc"; font.family: "JetBrains Mono"; font.pixelSize: 10 }
+            }
+            Text {
+                anchors.right: parent.right; anchors.rightMargin: 16; y: 215; visible: lista.count > 0
+                text: "limpiar"; color: "#a6e0f2fe"; font.family: "Inter"; font.pixelSize: 11; font.weight: Font.Light
+                MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: avisos.clear(Avisos.Notifications.ClearExpired) }
+            }
+            Text { x: 16; y: 248; visible: lista.count === 0; text: "no hay notificaciones"; color: "#a6e0f2fe"; font.family: "Inter"; font.pixelSize: 12; font.weight: Font.Light }
+            ListView {
+                id: lista
+                x: 16; y: 244; width: 296; height: parent.height - 244 - 16
+                spacing: 8; clip: true
+                model: avisos
+                delegate: Rectangle {
+                    width: 296; height: textos.implicitHeight + 24; radius: 8
+                    color: "#66050f14"; border.color: "#1ae0f2fe"
+                    Column {
+                        id: textos; x: 12; y: 12; width: parent.width - 24; spacing: 4
+                        Text { width: parent.width; elide: Text.ElideRight; text: String(model.summary || model.applicationName).toLowerCase(); color: "#e0f2fe"; font.family: "Inter"; font.pixelSize: 12; font.weight: Font.Light }
+                        Text { width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; visible: text !== ""; text: model.body || ""; textFormat: Text.StyledText; color: "#a6e0f2fe"; font.family: "Inter"; font.pixelSize: 11; font.weight: Font.Light }
                     }
                 }
             }
@@ -207,19 +169,32 @@ PlasmoidItem {
     }
 
     fullRepresentation: Item {
-        Layout.minimumWidth: fila.implicitWidth + 28
+        Layout.minimumWidth: fila.implicitWidth + 24
         Layout.preferredWidth: Layout.minimumWidth
-        Rectangle {
-            anchors.centerIn: parent
-            width: fila.implicitWidth + 16; height: 26; radius: 6
-            color: panel.visible || zona.containsMouse ? "#b329313d" : "transparent"
-            Row {
-                id: fila; anchors.centerIn: parent; spacing: 10
-                VOS.Icono { nombre: conexiones.wirelessHwEnabled ? "wifi" : "lan" }
-                VOS.Icono { nombre: raiz.sinSonido ? "volume_off" : "volume_up" }
-                VOS.Icono { nombre: "notifications" }
+        Row {
+            id: fila; anchors.centerIn: parent; spacing: 8
+            Rectangle {
+                width: grupo.implicitWidth + 16; height: 22; radius: 6
+                anchors.verticalCenter: parent.verticalCenter
+                color: panel.visible || zona.containsMouse ? "#1ae0f2fe" : "transparent"
+                Behavior on color { ColorAnimation { duration: 120 } }
+                Row {
+                    id: grupo; anchors.centerIn: parent; spacing: 10
+                    VOS.Icono { nombre: conexiones.wirelessHwEnabled ? "wifi" : "lan"; implicitWidth: 15; implicitHeight: 15; tinta: "#ccE0F2FE"; anchors.verticalCenter: parent.verticalCenter }
+                    VOS.Icono { nombre: raiz.sinSonido ? "volume_off" : "volume_up"; implicitWidth: 15; implicitHeight: 15; tinta: "#ccE0F2FE"; anchors.verticalCenter: parent.verticalCenter }
+                    Rectangle {
+                        width: 8; height: 8; radius: 4; color: "#7dd3fc"; anchors.verticalCenter: parent.verticalCenter
+                        Rectangle { anchors.centerIn: parent; width: 14; height: 14; radius: 7; color: "#7dd3fc"; opacity: 0.3; z: -1 }
+                    }
+                }
+                MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; onClicked: raiz.alternar() }
             }
-            MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; onClicked: raiz.alternar() }
+            Rectangle {
+                width: 24; height: 24; radius: 6; anchors.verticalCenter: parent.verticalCenter
+                color: bloq.containsMouse ? "#1ae0f2fe" : "transparent"
+                VOS.Icono { nombre: "lock"; implicitWidth: 14; implicitHeight: 14; anchors.centerIn: parent; tinta: bloq.containsMouse ? "#7dd3fc" : "#b3e0f2fe" }
+                MouseArea { id: bloq; anchors.fill: parent; hoverEnabled: true; onClicked: sesion.lock() }
+            }
         }
     }
 }

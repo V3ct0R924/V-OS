@@ -48,3 +48,5 @@ qml6-module-org-kde-plasma-plasma5support
 qml6-module-org-kde-kirigami
 libglib2.0-bin
 xdg-utils
+fonts-inter
+fonts-jetbrains-mono

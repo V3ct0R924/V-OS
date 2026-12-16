@@ -1,0 +1,1746 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V-OS — Interactive Prototype (Dark Ambient)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&amp;family=JetBrains+Mono:wght@300;400&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,200..400,0..1,-50..200" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'obsidian': '#101216',
+        'graphite': '#1B2028',
+        'slate': '#29313D',
+        'frost': '#DCE3EB',
+        'muted': '#8995A5',
+        'accent-blue': '#6C9DCE',
+        'primary': '#6C9DCE',
+        'on-primary': '#001D34',
+        'primary-container': '#094A76',
+        'on-primary-container': '#CFE5FF',
+        'surface': '#101216',
+        'surface-container-low': '#171C24',
+        'surface-container': '#1B2028',
+        'surface-container-high': '#29313D',
+        'surface-container-highest': '#37485B',
+        'on-surface': '#DCE3EB',
+        'on-surface-variant': '#8995A5',
+        'outline': '#5A5F68',
+        'outline-variant': '#2C3139',
+        'error': '#FF897D',
+        'on-error': '#410002',
+        'success': '#6EE7B7',
+        'on-success': '#022C22',
+        'warning': '#F4BD6A',
+        'on-warning': '#291800',
+        'ambient-base': '#050F14',
+        'ambient-glass': '#0A1D26',
+        'ambient-cyan': '#7DD3FC',
+        'ambient-ice': '#E0F2FE',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+        'ambient-sans': ['"Inter"', 'sans-serif'],
+        'ambient-mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'window-enter': '200ms',
+        'window-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'window-enter': '0ms',
+        'window-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'window-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'window-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>
+    [hidden] {
+      display: none !important;
+    }
+    @keyframes ambientFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.965); filter: blur(6px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes ambientFadeOut {
+      from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      to { opacity: 0; transform: translateY(8px) scale(0.97); filter: blur(6px); }
+    }
+    @keyframes ambientSlideRight {
+      from { opacity: 0; transform: translateX(24px) scale(0.98); filter: blur(4px); }
+      to { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+    }
+    @keyframes ambientSlideOutRight {
+      from { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+      to { opacity: 0; transform: translateX(22px) scale(0.985); filter: blur(4px); }
+    }
+    @keyframes ambientPaneIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ambientLockIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes ambientLockClockIn {
+      from { opacity: 0; transform: translateY(-18px) scale(0.97); filter: blur(6px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes ambientLockCardIn {
+      from { opacity: 0; transform: translateY(22px) scale(0.94); filter: blur(8px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes ambientHaloPulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.95); }
+      50% { opacity: 0.7; transform: scale(1.06); }
+    }
+    @keyframes ambientShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); opacity: 0.55; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .animate-ambient-enter {
+      animation: ambientFadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity, filter;
+    }
+    .animate-ambient-exit {
+      animation: ambientFadeOut 200ms cubic-bezier(0.4, 0, 1, 1) both !important;
+      pointer-events: none;
+    }
+    .animate-ambient-slide {
+      animation: ambientSlideRight 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity, filter;
+    }
+    .animate-ambient-slide-exit {
+      animation: ambientSlideOutRight 200ms cubic-bezier(0.4, 0, 1, 1) both !important;
+      pointer-events: none;
+    }
+    .animate-ambient-pane {
+      animation: ambientPaneIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .animate-ambient-lock {
+      animation: ambientLockIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .animate-lock-clock {
+      animation: ambientLockClockIn 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .animate-lock-card {
+      animation: ambientLockCardIn 540ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+    }
+    .animate-lock-halo {
+      animation: ambientHaloPulse 4.5s ease-in-out infinite;
+    }
+    .animate-ambient-shake {
+      animation: ambientShake 300ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    .wave-bar {
+      width: 2px;
+      transform-origin: bottom;
+      animation: wavePulse 1.4s ease-in-out infinite;
+    }
+    .wave-bar-paused {
+      animation-play-state: paused;
+      transform: scaleY(0.35);
+      opacity: 0.45;
+    }
+    .ambient-wordmark {
+      letter-spacing: 0.7em;
+      padding-left: 0.7em;
+    }
+    .film-grain {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-ambient-enter,
+      .animate-ambient-exit,
+      .animate-ambient-slide,
+      .animate-ambient-slide-exit,
+      .animate-ambient-pane,
+      .animate-ambient-lock,
+      .animate-ambient-shake,
+      .wave-bar {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-ambient-base text-ambient-ice font-ambient-sans font-light antialiased selection:bg-ambient-cyan/25 selection:text-ambient-ice">
+
+  <!-- 16:9 Panoramic Interactive Dark Ambient OS -->
+  <div id="os-root" class="h-[1024px] min-h-[720px] w-full relative overflow-hidden bg-ambient-base flex flex-col justify-between select-none" data-stitch-vh="h-[1024px]===h-screen">
+
+    <!-- Snowy Brutalist Observatory Dreamscape Wallpaper -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDRhz80hUwlTwMLTWyFADzI0UJqX-4-65E7yH9He6BsVYqAG8BHEC-aoAvR5H2i9JmUNhpAsFMOfyfTkHR0vq39aun1pF-mDJ8TypW3OgCUqQN1lQhjmjfUwqduFNYkUnxsYpBMacO7t9EIUG_bxIlZ94Ud7meLwe7gsNEJ30Jc3NIljqGDNoRTi-69nuUoE-UoAUhbn86cfX_tQsu0GGLmNsRM9IqCvZNEErfzV5pUlzifgZGgd1l5-HT50xe4-yWNh0k4jPAAsUDaMuS_OXo" alt="Paisaje nocturno nevado con observatorio brutalista iluminado en cian" class="absolute inset-0 w-full h-full object-cover pointer-events-none">
+    <!-- Dynamic Brightness & Night Light Scrim -->
+    <div id="os-brightness-scrim" class="absolute inset-0 bg-ambient-base/30 pointer-events-none transition-opacity duration-state-change"></div>
+    <div id="os-nightlight-tint" class="absolute inset-0 bg-warning/10 pointer-events-none transition-opacity duration-window-enter opacity-100"></div>
+    <div class="film-grain absolute inset-0 pointer-events-none"></div>
+
+    <!-- 1. Floating Ultra-Thin Top Bar (32px) -->
+    <header class="relative z-30 w-full px-4 pt-3 flex justify-center">
+      <div class="w-full h-8 rounded-lg bg-ambient-glass/75 backdrop-blur-2xl border border-ambient-ice/15 px-3.5 shadow-xl flex items-center justify-between">
+        <!-- Left: Logo (Launcher Trigger) + Workspace Dots + Task Switcher Trigger -->
+        <div class="flex items-center gap-3">
+          <button id="btn-toggle-launcher" type="button" aria-label="Abrir lanzador de aplicaciones" aria-expanded="false" class="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-sm hover:bg-ambient-ice/10 transition-colors duration-state-change">
+            <svg class="w-3.5 h-3.5 text-ambient-cyan" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 5L12 19L20 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M8.5 5L12 11.5L15.5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"></path>
+            </svg>
+          </button>
+
+          <div class="h-3 w-px bg-ambient-ice/15"></div>
+
+          <!-- Virtual Desktop Indicator Dots -->
+          <nav aria-label="Escritorios virtuales" class="flex items-center gap-1.5">
+            <button type="button" aria-label="Escritorio 1" aria-current="page" class="ws-dot w-4 h-1.5 rounded-full bg-ambient-cyan transition-[width,background-color] duration-state-change"></button>
+            <button type="button" aria-label="Escritorio 2" class="ws-dot w-1.5 h-1.5 rounded-full bg-ambient-ice/30 hover:bg-ambient-ice/60 transition-[width,background-color] duration-state-change"></button>
+            <button type="button" aria-label="Escritorio 3" class="ws-dot w-1.5 h-1.5 rounded-full bg-ambient-ice/30 hover:bg-ambient-ice/60 transition-[width,background-color] duration-state-change"></button>
+            <button type="button" aria-label="Escritorio 4" class="ws-dot w-1.5 h-1.5 rounded-full bg-ambient-ice/30 hover:bg-ambient-ice/60 transition-[width,background-color] duration-state-change"></button>
+          </nav>
+
+          <div class="h-3 w-px bg-ambient-ice/15"></div>
+
+          <button id="btn-toggle-switcher" type="button" aria-label="Selector de tareas" class="px-2 py-0.5 rounded-sm font-ambient-mono font-light text-label-sm text-ambient-ice/75 hover:text-ambient-ice hover:bg-ambient-ice/10 transition-colors duration-state-change">
+            alt+tab
+          </button>
+        </div>
+
+        <!-- Center: Date & Time -->
+        <time datetime="2026-12-15T14:30" class="font-ambient-mono font-light text-mono-sm text-ambient-ice/90 tabular-nums tracking-wide">
+          mar 15 dic · 14:30
+        </time>
+
+        <!-- Right: Notification Center Trigger + Lock Trigger -->
+        <div class="flex items-center gap-2">
+          <button id="btn-toggle-notifs" type="button" aria-label="Centro de notificaciones" aria-expanded="false" class="inline-flex items-center gap-2.5 px-2 py-0.5 rounded-sm hover:bg-ambient-ice/10 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px] text-ambient-ice/80" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">wifi</span>
+            <span class="material-symbols-outlined text-[15px] text-ambient-ice/80" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">volume_up</span>
+            <span class="w-2 h-2 rounded-full bg-ambient-cyan shadow-[0_0_8px_rgba(125,211,252,0.85)]" aria-hidden="true"></span>
+          </button>
+
+          <button id="btn-lock-screen" type="button" aria-label="Bloquear pantalla" class="w-6 h-6 rounded-sm text-ambient-ice/70 hover:text-ambient-cyan hover:bg-ambient-ice/10 inline-flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">lock</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Center Workspace Layer -->
+    <main class="relative z-20 flex-1 w-full px-4 py-4 flex items-center justify-center">
+
+      <!-- 3. Ambient Split-Deck Playlist & Player Widget (Bottom-Right) -->
+      <section aria-label="Lista de reproducción ambiental" class="animate-ambient-enter absolute right-4 bottom-3 w-[460px] rounded-lg bg-ambient-glass/80 backdrop-blur-2xl border border-ambient-ice/15 p-3 shadow-2xl grid grid-cols-[168px_1fr] gap-3.5">
+        <!-- Left Deck: Full-Bleed Atmospheric Cover + Transport -->
+        <div class="relative rounded-md overflow-hidden border border-ambient-ice/15 min-h-[212px] flex flex-col justify-between p-3 bg-ambient-base/70">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAaIL5LgsRbPXVuLW0MI0fVI6d1SbtG09reGcYNpWFDFQiYdWuwbS2kuLl2tPGQKtfXVcRLzqTwCaxxElYqD92xD1fQcSF8mT39lZLgKHnql0iHQEIrEcc8ZLOzzykJHjvjtprFLyvN_RucagfFRki7dfpCldkiWCxTVnyH6dFGZ18n-5w4hBom-4wavTGaICzCnxyDu4vw3QFHtrMKeNf3WP8xGlIzjeV2s7j8Td8fUQgqhCsgoRf2n5yL1ySNNaE6bfpi4kSC" alt="Portada ambiental" class="absolute inset-0 w-full h-full object-cover opacity-80 pointer-events-none">
+          <div class="absolute inset-0 bg-gradient-to-t from-ambient-base via-ambient-base/45 to-ambient-base/25 pointer-events-none"></div>
+
+          <!-- Top: Live Waveform & Lossless Tag -->
+          <div class="relative z-10 flex items-center justify-between">
+            <div id="wave-viz" class="h-4 flex items-end gap-1" aria-hidden="true">
+              <span class="wave-bar h-2 rounded-full bg-ambient-cyan" style="animation-delay: 0ms;"></span>
+              <span class="wave-bar h-3.5 rounded-full bg-ambient-cyan" style="animation-delay: 180ms;"></span>
+              <span class="wave-bar h-2.5 rounded-full bg-ambient-cyan" style="animation-delay: 360ms;"></span>
+              <span class="wave-bar h-4 rounded-full bg-ambient-cyan" style="animation-delay: 120ms;"></span>
+            </div>
+            <span class="font-ambient-mono font-light text-[10px] tracking-wider uppercase text-ambient-cyan bg-ambient-base/70 border border-ambient-cyan/30 px-1.5 py-0.5 rounded-sm">flac</span>
+          </div>
+
+          <!-- Bottom: Track Info & Transport -->
+          <div class="relative z-10 flex flex-col gap-2.5">
+            <div class="flex flex-col min-w-0">
+              <span id="player-track" class="font-ambient-sans font-light text-[16px] leading-tight text-ambient-ice truncate">snowfall</span>
+              <span id="player-sub" class="font-ambient-mono font-light text-label-sm text-ambient-ice/75 truncate">øneheart · dark ambient</span>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <button id="btn-prev-track" type="button" aria-label="Pista anterior" class="w-7 h-7 rounded-full bg-ambient-base/60 border border-ambient-ice/15 text-ambient-ice/80 hover:text-ambient-ice hover:border-ambient-ice/35 inline-flex items-center justify-center transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">skip_previous</span>
+              </button>
+              <button id="ambient-play-btn" type="button" aria-label="Pausar" aria-pressed="true" class="w-9 h-9 rounded-full bg-ambient-cyan/25 border border-ambient-cyan/60 text-ambient-cyan hover:bg-ambient-cyan/35 inline-flex items-center justify-center shadow-[0_0_16px_rgba(125,211,252,0.28)] transition-[background-color,transform] duration-state-change active:scale-95">
+                <span id="ambient-play-icon" class="material-symbols-outlined text-[19px]" style="font-variation-settings: &#39;wght&#39; 300;" aria-hidden="true">pause</span>
+              </button>
+              <button id="btn-next-track" type="button" aria-label="Siguiente pista" class="w-7 h-7 rounded-full bg-ambient-base/60 border border-ambient-ice/15 text-ambient-ice/80 hover:text-ambient-ice hover:border-ambient-ice/35 inline-flex items-center justify-center transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">skip_next</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Deck: Queue + Scrubber -->
+        <div class="flex flex-col justify-between gap-2 min-w-0 py-0.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/65 uppercase tracking-widest">cola · 04</span>
+            <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/65 tabular-nums">
+              <span id="player-elapsed">01:42</span> / <span id="player-duration">03:18</span>
+            </span>
+          </div>
+
+          <!-- Hairline Tracklist -->
+          <div class="flex flex-col divide-y divide-ambient-ice/10 border-y border-ambient-ice/10" role="list" aria-label="Pistas">
+            <button type="button" data-track-index="0" class="playlist-track w-full px-2.5 py-2 border-l-2 border-ambient-cyan bg-ambient-cyan/10 flex items-center justify-between gap-2 text-left transition-colors duration-state-change">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="track-num font-ambient-mono font-light text-label-sm text-ambient-cyan tabular-nums shrink-0">01</span>
+                <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">snowfall</span>
+              </div>
+              <span class="font-ambient-mono font-light text-label-sm text-ambient-cyan tabular-nums shrink-0">03:18</span>
+            </button>
+
+            <button type="button" data-track-index="1" class="playlist-track w-full px-2.5 py-2 border-l-2 border-transparent hover:bg-ambient-ice/5 flex items-center justify-between gap-2 text-left transition-colors duration-state-change">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="track-num font-ambient-mono font-light text-label-sm text-ambient-ice/65 tabular-nums shrink-0">02</span>
+                <span class="font-ambient-sans font-light text-body-sm text-ambient-ice/85 truncate">apathy</span>
+              </div>
+              <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/65 tabular-nums shrink-0">02:44</span>
+            </button>
+
+            <button type="button" data-track-index="2" class="playlist-track w-full px-2.5 py-2 border-l-2 border-transparent hover:bg-ambient-ice/5 flex items-center justify-between gap-2 text-left transition-colors duration-state-change">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="track-num font-ambient-mono font-light text-label-sm text-ambient-ice/65 tabular-nums shrink-0">03</span>
+                <span class="font-ambient-sans font-light text-body-sm text-ambient-ice/85 truncate">watching the stars</span>
+              </div>
+              <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/65 tabular-nums shrink-0">03:05</span>
+            </button>
+
+            <button type="button" data-track-index="3" class="playlist-track w-full px-2.5 py-2 border-l-2 border-transparent hover:bg-ambient-ice/5 flex items-center justify-between gap-2 text-left transition-colors duration-state-change">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="track-num font-ambient-mono font-light text-label-sm text-ambient-ice/65 tabular-nums shrink-0">04</span>
+                <span class="font-ambient-sans font-light text-body-sm text-ambient-ice/85 truncate">nocturne</span>
+              </div>
+              <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/65 tabular-nums shrink-0">02:56</span>
+            </button>
+          </div>
+
+          <!-- Scrubber Bar -->
+          <div id="player-progress" role="slider" aria-label="Progreso de reproducción" aria-valuemin="0" aria-valuemax="100" aria-valuenow="52" tabindex="0" class="cursor-pointer w-full h-1.5 rounded-full bg-ambient-base/80 border border-ambient-ice/15 overflow-hidden">
+            <div id="player-progress-fill" class="h-full w-[52%] rounded-full bg-ambient-cyan shadow-[0_0_8px_rgba(125,211,252,0.75)] transition-[width] duration-state-change"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY A: System Settings Window (Opened from Dock) -->
+      <section id="overlay-settings" hidden aria-label="Ajustes del sistema" class="animate-ambient-enter relative z-25 w-full max-w-[760px] rounded-lg bg-ambient-glass/85 backdrop-blur-2xl border border-ambient-ice/15 shadow-2xl overflow-hidden flex flex-col transition-[border-radius,opacity,transform] duration-window-enter">
+        <div class="h-10 px-4 border-b border-ambient-ice/15 flex items-center justify-between bg-ambient-base/35">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[16px] text-ambient-cyan" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">tune</span>
+            <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">ajustes del sistema</span>
+          </div>
+          <button id="close-settings" type="button" aria-label="Cerrar ajustes" class="w-6 h-6 rounded-sm text-ambient-ice/70 hover:text-error hover:bg-ambient-ice/10 inline-flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] min-h-[390px]">
+          <aside class="border-b md:border-b-0 md:border-r border-ambient-ice/15 p-3 flex flex-col justify-between gap-3 bg-ambient-base/25">
+            <div class="flex flex-col gap-1">
+              <button type="button" data-cat="atmos" data-title="atmósfera y vidrio" data-sub="superficies esmeriladas, escena activa y geometría de ventanas." class="proto-set-cat flex items-center gap-2.5 px-3 py-2 rounded-sm bg-ambient-cyan/15 border border-ambient-cyan/35 text-ambient-ice text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px] text-ambient-cyan" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">palette</span>
+                <span class="font-ambient-sans font-light text-body-sm">atmósfera</span>
+              </button>
+              <button type="button" data-cat="display" data-title="pantalla y compositor" data-sub="calibración del panel, escala de interfaz y luz nocturna." class="proto-set-cat flex items-center gap-2.5 px-3 py-2 rounded-sm text-ambient-ice/75 hover:text-ambient-ice hover:bg-ambient-ice/10 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">desktop_windows</span>
+                <span class="font-ambient-sans font-light text-body-sm">pantalla</span>
+              </button>
+              <button type="button" data-cat="sound" data-title="sonido espacial" data-sub="motor pipewire, salidas activas y mezcla ambiental." class="proto-set-cat flex items-center gap-2.5 px-3 py-2 rounded-sm text-ambient-ice/75 hover:text-ambient-ice hover:bg-ambient-ice/10 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">graphic_eq</span>
+                <span class="font-ambient-sans font-light text-body-sm">sonido</span>
+              </button>
+              <button type="button" data-cat="network" data-title="red y privacidad" data-sub="enlaces inalámbricos y resolución dns cifrada." class="proto-set-cat flex items-center gap-2.5 px-3 py-2 rounded-sm text-ambient-ice/75 hover:text-ambient-ice hover:bg-ambient-ice/10 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">wifi</span>
+                <span class="font-ambient-sans font-light text-body-sm">red</span>
+              </button>
+              <button type="button" data-cat="system" data-title="sistema y núcleo" data-sub="información del entorno y recursos en memoria." class="proto-set-cat flex items-center gap-2.5 px-3 py-2 rounded-sm text-ambient-ice/75 hover:text-ambient-ice hover:bg-ambient-ice/10 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">memory</span>
+                <span class="font-ambient-sans font-light text-body-sm">sistema</span>
+              </button>
+            </div>
+
+            <div class="hidden md:flex flex-col gap-0.5 rounded-sm bg-ambient-base/45 border border-ambient-ice/15 px-3 py-2">
+              <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/80">ambient · wayland</span>
+              <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/55">v-core 0.9.4</span>
+            </div>
+          </aside>
+
+          <div class="p-5 flex flex-col gap-4">
+            <div class="border-b border-ambient-ice/15 pb-3 flex flex-col gap-1">
+              <h2 id="proto-settings-title" class="font-ambient-sans font-light text-[18px] text-ambient-ice">atmósfera y vidrio</h2>
+              <p id="proto-settings-sub" class="font-ambient-sans font-light text-label-sm text-ambient-ice/70">superficies esmeriladas, escena activa y geometría de ventanas.</p>
+            </div>
+
+            <!-- Pane: Atmósfera -->
+            <div class="proto-set-pane flex flex-col gap-3" data-cat="atmos">
+              <div class="rounded-md bg-ambient-base/40 border border-ambient-ice/15 p-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDRhz80hUwlTwMLTWyFADzI0UJqX-4-65E7yH9He6BsVYqAG8BHEC-aoAvR5H2i9JmUNhpAsFMOfyfTkHR0vq39aun1pF-mDJ8TypW3OgCUqQN1lQhjmjfUwqduFNYkUnxsYpBMacO7t9EIUG_bxIlZ94Ud7meLwe7gsNEJ30Jc3NIljqGDNoRTi-69nuUoE-UoAUhbn86cfX_tQsu0GGLmNsRM9IqCvZNEErfzV5pUlzifgZGgd1l5-HT50xe4-yWNh0k4jPAAsUDaMuS_OXo" alt="Observatorio nocturno" class="w-16 h-10 rounded-sm object-cover border border-ambient-ice/15 shrink-0">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">observatorio nocturno</span>
+                    <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">16:9 · escena activa</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-ambient-cyan/15 border border-ambient-cyan/35 font-ambient-mono font-light text-label-sm text-ambient-cyan shrink-0">dreamscape</span>
+              </div>
+
+              <div class="rounded-md bg-ambient-base/40 border border-ambient-ice/15 divide-y divide-ambient-ice/10">
+                <div class="px-3.5 py-2.5 flex items-center justify-between gap-4">
+                  <div class="flex flex-col">
+                    <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">Desenfoque esmerilado intenso</span>
+                    <span class="font-ambient-sans font-light text-label-sm text-ambient-ice/60">difumina capas posteriores en paneles flotantes</span>
+                  </div>
+                  <button id="proto-sw-blur" type="button" role="switch" aria-checked="true" aria-label="Desenfoque esmerilado intenso" class="ambient-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-ambient-cyan/30 border border-ambient-cyan/50 transition-colors duration-state-change">
+                    <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-ambient-cyan transition-transform duration-state-change"></span>
+                  </button>
+                </div>
+
+                <div class="px-3.5 py-2.5 flex items-center justify-between gap-4">
+                  <div class="flex flex-col">
+                    <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">Textura sutil de grano de película</span>
+                    <span class="font-ambient-sans font-light text-label-sm text-ambient-ice/60">atenúa el contraste sobre superficies oscuras</span>
+                  </div>
+                  <button id="proto-sw-grain" type="button" role="switch" aria-checked="true" aria-label="Textura sutil de grano de película" class="ambient-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-ambient-cyan/30 border border-ambient-cyan/50 transition-colors duration-state-change">
+                    <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-ambient-cyan transition-transform duration-state-change"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="rounded-md bg-ambient-base/40 border border-ambient-ice/15 px-3.5 py-2.5 flex items-center justify-between gap-4">
+                <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">Radio de ventanas</span>
+                <div class="flex items-center gap-1 bg-ambient-base/60 p-1 rounded border border-ambient-ice/15">
+                  <button type="button" data-radius="rounded-sm" class="proto-rad px-2.5 py-0.5 rounded-sm font-ambient-mono font-light text-mono-sm text-ambient-ice/70 hover:text-ambient-ice transition-colors duration-state-change">6px</button>
+                  <button type="button" data-radius="rounded-lg" class="proto-rad px-2.5 py-0.5 rounded-sm bg-ambient-cyan/20 border border-ambient-cyan/40 font-ambient-mono font-light text-mono-sm text-ambient-ice transition-colors duration-state-change">16px</button>
+                  <button type="button" data-radius="rounded-xl" class="proto-rad px-2.5 py-0.5 rounded-sm font-ambient-mono font-light text-mono-sm text-ambient-ice/70 hover:text-ambient-ice transition-colors duration-state-change">20px</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pane: Pantalla -->
+            <div class="proto-set-pane flex flex-col gap-3" data-cat="display" hidden>
+              <div class="rounded-md bg-ambient-base/40 border border-ambient-ice/15 divide-y divide-ambient-ice/10">
+                <div class="px-3.5 py-3 flex items-center justify-between gap-4">
+                  <div class="flex flex-col">
+                    <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">Salida principal</span>
+                    <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">dp-1 · 2560 × 1440 · 144 hz</span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-ambient-cyan/15 border border-ambient-cyan/35 font-ambient-mono font-light text-label-sm text-ambient-cyan">calibrada</span>
+                </div>
+                <div class="px-3.5 py-3 flex items-center justify-between gap-4">
+                  <div class="flex flex-col">
+                    <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">Tasa de refresco adaptativa</span>
+                    <span class="font-ambient-sans font-light text-label-sm text-ambient-ice/60">sincroniza v-core con el panel activo</span>
+                  </div>
+                  <button type="button" role="switch" aria-checked="true" aria-label="Tasa de refresco adaptativa" class="ambient-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-ambient-cyan/30 border border-ambient-cyan/50 transition-colors duration-state-change">
+                    <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-ambient-cyan transition-transform duration-state-change"></span>
+                  </button>
+                </div>
+                <div class="px-3.5 py-3 flex items-center justify-between gap-4">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">Escala de interfaz</span>
+                  <span class="font-ambient-mono font-light text-mono-sm text-ambient-ice/80">100%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pane: Sonido -->
+            <div class="proto-set-pane flex flex-col gap-3" data-cat="sound" hidden>
+              <div class="rounded-md bg-ambient-base/40 border border-ambient-ice/15 divide-y divide-ambient-ice/10">
+                <div class="px-3.5 py-3 flex items-center justify-between gap-4">
+                  <div class="flex flex-col">
+                    <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">Dispositivo de salida</span>
+                    <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">auriculares · dac usb-c</span>
+                  </div>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-cyan">48 khz</span>
+                </div>
+                <div class="px-3.5 py-3 flex items-center justify-between gap-4">
+                  <div class="flex flex-col">
+                    <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">Audio espacial ambiental</span>
+                    <span class="font-ambient-sans font-light text-label-sm text-ambient-ice/60">atenúa notificaciones durante reproducción</span>
+                  </div>
+                  <button type="button" role="switch" aria-checked="true" aria-label="Audio espacial ambiental" class="ambient-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-ambient-cyan/30 border border-ambient-cyan/50 transition-colors duration-state-change">
+                    <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-ambient-cyan transition-transform duration-state-change"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pane: Red -->
+            <div class="proto-set-pane flex flex-col gap-3" data-cat="network" hidden>
+              <div class="rounded-md bg-ambient-base/40 border border-ambient-ice/15 divide-y divide-ambient-ice/10">
+                <div class="px-3.5 py-3 flex items-center justify-between gap-4">
+                  <div class="flex flex-col">
+                    <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">Wi-Fi · observatory-5g</span>
+                    <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">señal óptima · 866 mbps</span>
+                  </div>
+                  <button type="button" role="switch" aria-checked="true" aria-label="Wi-Fi" class="ambient-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-ambient-cyan/30 border border-ambient-cyan/50 transition-colors duration-state-change">
+                    <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-ambient-cyan transition-transform duration-state-change"></span>
+                  </button>
+                </div>
+                <div class="px-3.5 py-3 flex items-center justify-between gap-4">
+                  <div class="flex flex-col">
+                    <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">DNS sobre TLS</span>
+                    <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">quad9 · cifrado activo</span>
+                  </div>
+                  <button type="button" role="switch" aria-checked="true" aria-label="DNS sobre TLS" class="ambient-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-ambient-cyan/30 border border-ambient-cyan/50 transition-colors duration-state-change">
+                    <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-ambient-cyan transition-transform duration-state-change"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pane: Sistema -->
+            <div class="proto-set-pane flex flex-col gap-3" data-cat="system" hidden>
+              <div class="rounded-md bg-ambient-base/40 border border-ambient-ice/15 divide-y divide-ambient-ice/10">
+                <div class="px-3.5 py-3 flex items-center justify-between gap-4">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">Núcleo Linux</span>
+                  <span class="font-ambient-mono font-light text-mono-sm text-ambient-ice/80">6.12.4-ambient</span>
+                </div>
+                <div class="px-3.5 py-3 flex items-center justify-between gap-4">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">Compositor</span>
+                  <span class="font-ambient-mono font-light text-mono-sm text-ambient-ice/80">v-core 0.9.4 · wayland</span>
+                </div>
+                <div class="px-3.5 py-3 flex items-center justify-between gap-4">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">Memoria</span>
+                  <span class="font-ambient-mono font-light text-mono-sm text-ambient-cyan">2.4 gb / 16 gb</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY B: Application Launcher (Opened from Top-Left Logo) -->
+      <section id="overlay-launcher" hidden aria-label="Lanzador de aplicaciones" class="animate-ambient-enter relative z-30 w-full max-w-[580px] rounded-lg bg-ambient-glass/85 backdrop-blur-2xl border border-ambient-ice/15 shadow-2xl overflow-hidden flex flex-col">
+        <div class="px-4 py-3 border-b border-ambient-ice/15 flex items-center gap-3">
+          <span class="material-symbols-outlined text-[17px] text-ambient-cyan" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">search</span>
+          <input id="proto-launcher-search" type="search" placeholder="buscar aplicación..." class="w-full bg-transparent font-ambient-sans font-light text-body-md text-ambient-ice placeholder:text-ambient-ice/45 focus:outline-none focus-visible:ring-1 focus-visible:ring-ambient-cyan rounded-sm">
+          <button id="close-launcher" type="button" class="font-ambient-mono font-light text-mono-sm text-ambient-ice/70 hover:text-ambient-ice border border-ambient-ice/15 rounded-sm px-2 py-0.5">esc</button>
+        </div>
+        <div class="p-4 grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+          <button type="button" data-name="terminal" data-open="terminal" class="proto-app-tile rounded-md bg-ambient-base/45 border border-transparent hover:bg-ambient-base/75 hover:border-ambient-cyan/30 p-3 flex flex-col items-center gap-1.5 transition-transform duration-state-change hover:-translate-y-0.5 active:scale-95">
+            <span class="material-symbols-outlined text-[20px] text-ambient-cyan" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">terminal</span>
+            <span class="font-ambient-sans font-light text-label-sm text-ambient-ice">terminal</span>
+          </button>
+          <button type="button" data-name="archivos" data-open="files" class="proto-app-tile rounded-md bg-ambient-base/45 border border-transparent hover:bg-ambient-base/75 hover:border-ambient-cyan/30 p-3 flex flex-col items-center gap-1.5 transition-transform duration-state-change hover:-translate-y-0.5 active:scale-95">
+            <span class="material-symbols-outlined text-[20px] text-ambient-ice" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">folder</span>
+            <span class="font-ambient-sans font-light text-label-sm text-ambient-ice">archivos</span>
+          </button>
+          <button type="button" data-name="navegador" class="proto-app-tile rounded-md bg-ambient-base/45 border border-transparent hover:bg-ambient-base/75 hover:border-ambient-cyan/30 p-3 flex flex-col items-center gap-1.5 transition-transform duration-state-change hover:-translate-y-0.5 active:scale-95">
+            <span class="material-symbols-outlined text-[20px] text-ambient-ice" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">public</span>
+            <span class="font-ambient-sans font-light text-label-sm text-ambient-ice">navegador</span>
+          </button>
+          <button type="button" data-name="editor" class="proto-app-tile rounded-md bg-ambient-base/45 border border-transparent hover:bg-ambient-base/75 hover:border-ambient-cyan/30 p-3 flex flex-col items-center gap-1.5 transition-transform duration-state-change hover:-translate-y-0.5 active:scale-95">
+            <span class="material-symbols-outlined text-[20px] text-ambient-cyan" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">code</span>
+            <span class="font-ambient-sans font-light text-label-sm text-ambient-ice">v-code</span>
+          </button>
+          <button type="button" data-name="ajustes" data-open="settings" class="proto-app-tile rounded-md bg-ambient-base/45 border border-transparent hover:bg-ambient-base/75 hover:border-ambient-cyan/30 p-3 flex flex-col items-center gap-1.5 transition-transform duration-state-change hover:-translate-y-0.5 active:scale-95">
+            <span class="material-symbols-outlined text-[20px] text-ambient-ice" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">tune</span>
+            <span class="font-ambient-sans font-light text-label-sm text-ambient-ice">ajustes</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- OVERLAY C: Task Switcher (Opened from Alt+Tab button) -->
+      <section id="overlay-switcher" hidden aria-label="Selector de tareas" class="animate-ambient-enter relative z-30 w-full max-w-[780px] rounded-lg bg-ambient-glass/85 backdrop-blur-2xl border border-ambient-ice/15 p-5 shadow-2xl flex flex-col gap-4">
+        <header class="flex items-center justify-between">
+          <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">ventanas activas</span>
+          <button id="close-switcher" type="button" class="font-ambient-mono font-light text-label-sm text-ambient-ice/70 hover:text-ambient-ice border border-ambient-ice/15 rounded-sm px-2 py-0.5">cerrar</button>
+        </header>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button type="button" data-selected="true" class="proto-ts-card rounded-md bg-ambient-base/70 border border-ambient-cyan/60 p-3 flex flex-col gap-2 text-left transition-[transform,border-color] duration-state-change hover:-translate-y-0.5">
+            <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">terminal</span>
+            <span class="font-ambient-mono font-light text-label-sm text-ambient-cyan">ws 1</span>
+          </button>
+          <button type="button" data-selected="false" class="proto-ts-card rounded-md bg-ambient-base/45 border border-ambient-ice/15 p-3 flex flex-col gap-2 text-left transition-[transform,border-color] duration-state-change hover:-translate-y-0.5">
+            <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">archivos</span>
+            <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">ws 1</span>
+          </button>
+          <button type="button" data-selected="false" class="proto-ts-card rounded-md bg-ambient-base/45 border border-ambient-ice/15 p-3 flex flex-col gap-2 text-left transition-[transform,border-color] duration-state-change hover:-translate-y-0.5">
+            <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">v-code</span>
+            <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">ws 2</span>
+          </button>
+          <button type="button" data-selected="false" class="proto-ts-card rounded-md bg-ambient-base/45 border border-ambient-ice/15 p-3 flex flex-col gap-2 text-left transition-[transform,border-color] duration-state-change hover:-translate-y-0.5">
+            <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">navegador</span>
+            <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">ws 3</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- OVERLAY F: File Explorer Window (Opened from Dock or Launcher) -->
+      <section id="overlay-files" hidden aria-label="Explorador de archivos" class="animate-ambient-enter relative z-25 w-full max-w-[780px] rounded-lg bg-ambient-glass/85 backdrop-blur-2xl border border-ambient-ice/15 shadow-2xl overflow-hidden flex flex-col">
+        <div class="h-10 px-4 border-b border-ambient-ice/15 flex items-center justify-between gap-3 bg-ambient-base/35">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-[16px] text-ambient-cyan shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">folder</span>
+            <span class="font-ambient-sans font-light text-body-sm text-ambient-ice shrink-0">archivos</span>
+            <span class="text-ambient-ice/30 shrink-0">/</span>
+            <span id="files-breadcrumb" class="font-ambient-mono font-light text-label-sm text-ambient-ice/75 truncate">/home/kieran</span>
+          </div>
+          <button id="close-files" type="button" aria-label="Cerrar archivos" class="w-6 h-6 rounded-sm text-ambient-ice/70 hover:text-error hover:bg-ambient-ice/10 inline-flex items-center justify-center transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-[190px_1fr] min-h-[380px]">
+          <aside class="border-b md:border-b-0 md:border-r border-ambient-ice/15 p-3 flex flex-col justify-between gap-3 bg-ambient-base/25">
+            <div class="flex flex-col gap-1">
+              <button type="button" data-folder="home" data-path="/home/kieran" data-count="6 elementos" class="file-place flex items-center gap-2.5 px-3 py-2 rounded-sm bg-ambient-cyan/15 border border-ambient-cyan/35 text-ambient-ice text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px] text-ambient-cyan" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">home</span>
+                <span class="font-ambient-sans font-light text-body-sm">inicio</span>
+              </button>
+              <button type="button" data-folder="docs" data-path="/home/kieran/documentos" data-count="3 elementos" class="file-place flex items-center gap-2.5 px-3 py-2 rounded-sm text-ambient-ice/75 hover:text-ambient-ice hover:bg-ambient-ice/10 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">description</span>
+                <span class="font-ambient-sans font-light text-body-sm">documentos</span>
+              </button>
+              <button type="button" data-folder="images" data-path="/home/kieran/imágenes" data-count="3 elementos" class="file-place flex items-center gap-2.5 px-3 py-2 rounded-sm text-ambient-ice/75 hover:text-ambient-ice hover:bg-ambient-ice/10 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">image</span>
+                <span class="font-ambient-sans font-light text-body-sm">imágenes</span>
+              </button>
+              <button type="button" data-folder="music" data-path="/home/kieran/música" data-count="3 elementos" class="file-place flex items-center gap-2.5 px-3 py-2 rounded-sm text-ambient-ice/75 hover:text-ambient-ice hover:bg-ambient-ice/10 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">music_note</span>
+                <span class="font-ambient-sans font-light text-body-sm">música</span>
+              </button>
+              <button type="button" data-folder="downloads" data-path="/home/kieran/descargas" data-count="2 elementos" class="file-place flex items-center gap-2.5 px-3 py-2 rounded-sm text-ambient-ice/75 hover:text-ambient-ice hover:bg-ambient-ice/10 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">download</span>
+                <span class="font-ambient-sans font-light text-body-sm">descargas</span>
+              </button>
+            </div>
+
+            <div class="hidden md:flex flex-col gap-1 rounded-sm bg-ambient-base/45 border border-ambient-ice/15 px-3 py-2">
+              <div class="flex items-center justify-between">
+                <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/75">nvme0n1</span>
+                <span class="font-ambient-mono font-light text-label-sm text-ambient-cyan">48.2 gb</span>
+              </div>
+              <div class="w-full h-1 rounded-full bg-ambient-base/80 overflow-hidden">
+                <div class="h-full w-[38%] rounded-full bg-ambient-cyan"></div>
+              </div>
+            </div>
+          </aside>
+
+          <div class="p-4 flex flex-col justify-between gap-4">
+            <!-- Folder: Inicio -->
+            <div class="file-folder-pane grid grid-cols-2 sm:grid-cols-3 gap-2.5" data-folder="home">
+              <button type="button" data-meta="carpeta · 14 elementos" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-3 flex items-center gap-2.5 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px] text-ambient-cyan shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">folder</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">proyectos</span>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">14 ítems</span>
+                </div>
+              </button>
+              <button type="button" data-meta="carpeta · 8 elementos" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-3 flex items-center gap-2.5 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px] text-ambient-cyan shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">folder</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">escritorio</span>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">8 ítems</span>
+                </div>
+              </button>
+              <button type="button" data-meta="carpeta · 3 elementos" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-3 flex items-center gap-2.5 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px] text-ambient-cyan shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">folder</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">.config</span>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">oculto</span>
+                </div>
+              </button>
+              <button type="button" data-meta="archivo markdown · 12 kb" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-3 flex items-center gap-2.5 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px] text-ambient-ice/75 shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">article</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">notas.md</span>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">12 kb</span>
+                </div>
+              </button>
+              <button type="button" data-meta="configuración wayland · 4.1 kb" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-3 flex items-center gap-2.5 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px] text-ambient-ice/75 shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">code</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">v-core.conf</span>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">4.1 kb</span>
+                </div>
+              </button>
+              <button type="button" data-meta="archivo de shell · 2.8 kb" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-3 flex items-center gap-2.5 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px] text-ambient-ice/75 shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">terminal</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">init.sh</span>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">2.8 kb</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Folder: Documentos -->
+            <div class="file-folder-pane grid grid-cols-2 sm:grid-cols-3 gap-2.5" data-folder="docs" hidden>
+              <button type="button" data-meta="documento pdf · 1.8 mb" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-3 flex items-center gap-2.5 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px] text-ambient-cyan shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">description</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">arquitectura.pdf</span>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">1.8 mb</span>
+                </div>
+              </button>
+              <button type="button" data-meta="texto plano · 64 kb" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-3 flex items-center gap-2.5 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px] text-ambient-ice/75 shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">article</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">bitácora.md</span>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">64 kb</span>
+                </div>
+              </button>
+              <button type="button" data-meta="hoja de cálculo · 210 kb" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-3 flex items-center gap-2.5 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px] text-ambient-ice/75 shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">table_chart</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">telemetría.csv</span>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">210 kb</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Folder: Imágenes -->
+            <div class="file-folder-pane grid grid-cols-2 sm:grid-cols-3 gap-2.5" data-folder="images" hidden>
+              <button type="button" data-meta="imagen jpg · 2560×1440 · 2.4 mb" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-2 flex flex-col gap-2 text-left transition-colors duration-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDRhz80hUwlTwMLTWyFADzI0UJqX-4-65E7yH9He6BsVYqAG8BHEC-aoAvR5H2i9JmUNhpAsFMOfyfTkHR0vq39aun1pF-mDJ8TypW3OgCUqQN1lQhjmjfUwqduFNYkUnxsYpBMacO7t9EIUG_bxIlZ94Ud7meLwe7gsNEJ30Jc3NIljqGDNoRTi-69nuUoE-UoAUhbn86cfX_tQsu0GGLmNsRM9IqCvZNEErfzV5pUlzifgZGgd1l5-HT50xe4-yWNh0k4jPAAsUDaMuS_OXo" alt="Observatorio" class="w-full h-20 rounded-sm object-cover border border-ambient-ice/10">
+                <span class="font-ambient-sans font-light text-label-sm text-ambient-ice truncate">observatorio.jpg</span>
+              </button>
+              <button type="button" data-meta="imagen jpg · 2560×1440 · 2.1 mb" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-2 flex flex-col gap-2 text-left transition-colors duration-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAaIL5LgsRbPXVuLW0MI0fVI6d1SbtG09reGcYNpWFDFQiYdWuwbS2kuLl2tPGQKtfXVcRLzqTwCaxxElYqD92xD1fQcSF8mT39lZLgKHnql0iHQEIrEcc8ZLOzzykJHjvjtprFLyvN_RucagfFRki7dfpCldkiWCxTVnyH6dFGZ18n-5w4hBom-4wavTGaICzCnxyDu4vw3QFHtrMKeNf3WP8xGlIzjeV2s7j8Td8fUQgqhCsgoRf2n5yL1ySNNaE6bfpi4kSC" alt="Fiordo" class="w-full h-20 rounded-sm object-cover border border-ambient-ice/10">
+                <span class="font-ambient-sans font-light text-label-sm text-ambient-ice truncate">fiordo.jpg</span>
+              </button>
+              <button type="button" data-meta="imagen jpg · 2560×1440 · 1.9 mb" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-2 flex flex-col gap-2 text-left transition-colors duration-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA26Wolnla8oeYZstFPHPrE5BPHkBJD3vc30Rjluavls7HCr33a600WiAWUJ8Hlv8L92PG3UMi6wbN464iSknxZhcfhh-F4Ewwj8hxVyd4vBzqNnO5nsKIO8fjTxH3rDPOVGfybUb-Ue0advqRf_Lm-C-ao-gcdtjAd0uWT7rr4tDVB0QtAdM1RgGBXNHXhsDZbgJsypdLZUDcC6cJOkq9Pa_HRZksFjbYkQFc7_u6tkhIPnRYYgJ9Qy5lXhUplg4aQhRGDiOEkTg" alt="Cabaña" class="w-full h-20 rounded-sm object-cover border border-ambient-ice/10">
+                <span class="font-ambient-sans font-light text-label-sm text-ambient-ice truncate">cabaña.jpg</span>
+              </button>
+            </div>
+
+            <!-- Folder: Música -->
+            <div class="file-folder-pane grid grid-cols-2 sm:grid-cols-3 gap-2.5" data-folder="music" hidden>
+              <button type="button" data-meta="audio flac · 24-bit · 28.4 mb" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-3 flex items-center gap-2.5 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px] text-ambient-cyan shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">music_note</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">snowfall.flac</span>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">28.4 mb</span>
+                </div>
+              </button>
+              <button type="button" data-meta="audio flac · 24-bit · 24.1 mb" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-3 flex items-center gap-2.5 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px] text-ambient-cyan shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">music_note</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">apathy.flac</span>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">24.1 mb</span>
+                </div>
+              </button>
+              <button type="button" data-meta="audio flac · 24-bit · 26.8 mb" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-3 flex items-center gap-2.5 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px] text-ambient-cyan shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">music_note</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">nocturne.flac</span>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">26.8 mb</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Folder: Descargas -->
+            <div class="file-folder-pane grid grid-cols-2 sm:grid-cols-3 gap-2.5" data-folder="downloads" hidden>
+              <button type="button" data-meta="paquete tar.zst · 142 mb" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-3 flex items-center gap-2.5 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px] text-ambient-ice/75 shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">archive</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">mesa-vulkan.zst</span>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">142 mb</span>
+                </div>
+              </button>
+              <button type="button" data-meta="fuente tipográfica · 4.6 mb" class="file-item rounded-md bg-ambient-base/40 border border-ambient-ice/10 hover:bg-ambient-base/65 hover:border-ambient-cyan/30 p-3 flex items-center gap-2.5 text-left transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px] text-ambient-ice/75 shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">font_download</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-ambient-sans font-light text-body-sm text-ambient-ice truncate">inter-font.zip</span>
+                  <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">4.6 mb</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Status Bar -->
+            <div class="border-t border-ambient-ice/15 pt-2.5 flex items-center justify-between">
+              <span id="files-status" class="font-ambient-mono font-light text-label-sm text-ambient-ice/65">6 elementos</span>
+              <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/55">ext4 · lectura/escritura</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERLAY G: Custom Dark Ambient Terminal (Opened from Dock or Launcher) -->
+      <section id="overlay-terminal" hidden aria-label="Terminal" class="animate-ambient-enter relative z-25 w-full max-w-[740px] rounded-lg bg-ambient-base/85 backdrop-blur-2xl border border-ambient-ice/15 shadow-2xl overflow-hidden flex flex-col">
+        <!-- Terminal Titlebar -->
+        <div class="h-10 px-4 border-b border-ambient-ice/15 flex items-center justify-between gap-3 bg-ambient-glass/55">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-[16px] text-ambient-cyan shrink-0" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">terminal</span>
+            <span class="font-ambient-mono font-light text-label-sm text-ambient-ice truncate">kieran@observatory</span>
+            <span class="px-2 py-0.5 rounded-sm bg-ambient-cyan/15 border border-ambient-cyan/30 font-ambient-mono font-light text-[10px] text-ambient-cyan shrink-0">zsh 5.9</span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-cmd="fetch" class="term-chip px-2 py-0.5 rounded-sm bg-ambient-base/60 border border-ambient-ice/15 hover:border-ambient-cyan/40 font-ambient-mono font-light text-label-sm text-ambient-ice/80 hover:text-ambient-cyan transition-colors duration-state-change">fetch</button>
+            <button type="button" data-cmd="ls" class="term-chip px-2 py-0.5 rounded-sm bg-ambient-base/60 border border-ambient-ice/15 hover:border-ambient-cyan/40 font-ambient-mono font-light text-label-sm text-ambient-ice/80 hover:text-ambient-cyan transition-colors duration-state-change">ls</button>
+            <button type="button" data-cmd="help" class="term-chip px-2 py-0.5 rounded-sm bg-ambient-base/60 border border-ambient-ice/15 hover:border-ambient-cyan/40 font-ambient-mono font-light text-label-sm text-ambient-ice/80 hover:text-ambient-cyan transition-colors duration-state-change">help</button>
+            <button type="button" data-cmd="clear" class="term-chip px-2 py-0.5 rounded-sm bg-ambient-base/60 border border-ambient-ice/15 hover:border-ambient-cyan/40 font-ambient-mono font-light text-label-sm text-ambient-ice/80 hover:text-ambient-cyan transition-colors duration-state-change">clear</button>
+            <div class="h-3.5 w-px bg-ambient-ice/15 mx-1"></div>
+            <button id="close-terminal" type="button" aria-label="Cerrar terminal" class="w-6 h-6 rounded-sm text-ambient-ice/70 hover:text-error hover:bg-ambient-ice/10 inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Terminal Output & Live Prompt -->
+        <div id="term-body" class="h-[320px] overflow-y-auto p-4 flex flex-col justify-between gap-3 font-ambient-mono font-light text-mono-sm leading-relaxed">
+          <div id="term-output" class="flex flex-col gap-2.5">
+            <div class="flex items-center gap-2 text-ambient-ice/90">
+              <span class="text-ambient-cyan">❯</span>
+              <span>sysfetch</span>
+            </div>
+
+            <!-- Minimalist Fetch Card -->
+            <div class="rounded-md bg-ambient-glass/45 border border-ambient-ice/10 p-3.5 grid grid-cols-1 sm:grid-cols-[120px_1fr] gap-4 items-center">
+              <div class="flex flex-col items-center justify-center gap-1.5 py-2 border-b sm:border-b-0 sm:border-r border-ambient-ice/10">
+                <svg class="w-9 h-9 text-ambient-cyan" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 5L12 19L20 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M8.5 5L12 11.5L15.5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"></path>
+                </svg>
+                <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/70">observatory</span>
+              </div>
+              <div class="grid grid-cols-[96px_1fr] gap-y-1 gap-x-3 text-label-sm">
+                <span class="text-ambient-cyan">entorno</span><span class="text-ambient-ice/90">ambient · wayland</span>
+                <span class="text-ambient-cyan">núcleo</span><span class="text-ambient-ice/90">6.12.4-ambient</span>
+                <span class="text-ambient-cyan">compositor</span><span class="text-ambient-ice/90">v-core 0.9.4</span>
+                <span class="text-ambient-cyan">gpu</span><span class="text-ambient-ice/90">mesa-vulkan · dp-1 144hz</span>
+                <span class="text-ambient-cyan">memoria</span><span class="text-ambient-ice/90">2.4 gb / 16.0 gb</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Input Row -->
+          <form id="term-form" class="flex items-center gap-2 pt-2 border-t border-ambient-ice/10">
+            <span class="text-ambient-cyan shrink-0">kieran@observatory ~ ❯</span>
+            <input id="term-input" type="text" autocomplete="off" spellcheck="false" placeholder="escribí un comando (help, ls, fetch, clear)..." class="w-full bg-transparent font-ambient-mono font-light text-mono-sm text-ambient-ice placeholder:text-ambient-ice/45 focus:outline-none focus-visible:ring-1 focus-visible:ring-ambient-cyan rounded-sm">
+          </form>
+        </div>
+
+        <!-- Bottom Status Strip -->
+        <div class="h-7 px-4 border-t border-ambient-ice/15 bg-ambient-glass/40 flex items-center justify-between font-ambient-mono font-light text-[11px] text-ambient-ice/60">
+          <span>wayland · utf-8</span>
+          <span>tty1 · 6.12.4</span>
+        </div>
+      </section>
+
+      <!-- OVERLAY D: Notification Center & Quick Control Drawer (Opened from Top-Right Tray) -->
+      <aside id="overlay-notifs" hidden aria-label="Centro de control y notificaciones" class="animate-ambient-slide absolute right-4 top-3 bottom-3 w-[328px] rounded-lg bg-ambient-glass/85 backdrop-blur-2xl border border-ambient-ice/15 p-4 shadow-2xl flex flex-col gap-3.5 z-30 overflow-y-auto">
+        <!-- Quick Control Section -->
+        <div class="flex flex-col gap-3 pb-3 border-b border-ambient-ice/15">
+          <div class="flex items-center justify-between">
+            <span class="font-ambient-sans font-light text-label-sm text-ambient-ice/75 uppercase tracking-widest">Control</span>
+            <span class="font-ambient-mono font-light text-mono-sm text-ambient-cyan tabular-nums">v-core</span>
+          </div>
+
+          <!-- Sliders -->
+          <div class="flex flex-col gap-2.5">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 font-ambient-sans font-light text-label-sm text-ambient-ice/90">
+                  <span class="material-symbols-outlined text-[14px] text-ambient-cyan" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">light_mode</span>
+                  Brillo
+                </span>
+                <span id="val-brightness" class="ambient-slider-val font-ambient-mono font-light text-label-sm text-ambient-ice/75 tabular-nums">76%</span>
+              </div>
+              <div data-slider="brightness" role="slider" aria-label="Brillo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="76" tabindex="0" class="ambient-slider cursor-pointer w-full h-1.5 rounded-full bg-ambient-base/80 border border-ambient-ice/15 overflow-hidden">
+                <div class="ambient-slider-fill h-full w-[76%] rounded-full bg-ambient-cyan transition-[width] duration-state-change"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 font-ambient-sans font-light text-label-sm text-ambient-ice/90">
+                  <span class="material-symbols-outlined text-[14px] text-ambient-cyan" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">volume_up</span>
+                  Volumen
+                </span>
+                <span class="ambient-slider-val font-ambient-mono font-light text-label-sm text-ambient-ice/75 tabular-nums">58%</span>
+              </div>
+              <div data-slider="volume" role="slider" aria-label="Volumen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58" tabindex="0" class="ambient-slider cursor-pointer w-full h-1.5 rounded-full bg-ambient-base/80 border border-ambient-ice/15 overflow-hidden">
+                <div class="ambient-slider-fill h-full w-[58%] rounded-full bg-ambient-cyan transition-[width] duration-state-change"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 font-ambient-sans font-light text-label-sm text-ambient-ice/90">
+                  <span class="material-symbols-outlined text-[14px] text-ambient-cyan" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">spatial_audio_off</span>
+                  Audio espacial
+                </span>
+                <span class="ambient-slider-val font-ambient-mono font-light text-label-sm text-ambient-ice/75 tabular-nums">40%</span>
+              </div>
+              <div data-slider="spatial" role="slider" aria-label="Audio espacial" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" tabindex="0" class="ambient-slider cursor-pointer w-full h-1.5 rounded-full bg-ambient-base/80 border border-ambient-ice/15 overflow-hidden">
+                <div class="ambient-slider-fill h-full w-[40%] rounded-full bg-ambient-cyan transition-[width] duration-state-change"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Switches -->
+          <div class="flex flex-col gap-2 pt-1">
+            <div class="flex items-center justify-between">
+              <span class="font-ambient-sans font-light text-label-sm text-ambient-ice/90">Luz Nocturna</span>
+              <button id="sw-nightlight" type="button" role="switch" aria-checked="true" aria-label="Luz Nocturna" class="ambient-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-ambient-cyan/30 border border-ambient-cyan/50 transition-colors duration-state-change">
+                <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-ambient-cyan transition-transform duration-state-change"></span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <span class="font-ambient-sans font-light text-label-sm text-ambient-ice/90">Desenfoque</span>
+              <button id="sw-blur" type="button" role="switch" aria-checked="true" aria-label="Desenfoque" class="ambient-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-ambient-cyan/30 border border-ambient-cyan/50 transition-colors duration-state-change">
+                <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-ambient-cyan transition-transform duration-state-change"></span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <span class="font-ambient-sans font-light text-label-sm text-ambient-ice/90">No Molestar</span>
+              <button type="button" role="switch" aria-checked="false" aria-label="No Molestar" class="ambient-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-ambient-base/75 border border-ambient-ice/15 transition-colors duration-state-change">
+                <span class="inline-block h-3.5 w-3.5 translate-x-0.5 rounded-full bg-ambient-ice/60 transition-transform duration-state-change"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pb-1">
+          <div class="flex items-center gap-2">
+            <h2 class="font-ambient-sans font-light text-body-md text-ambient-ice">notificaciones</h2>
+            <span id="proto-notif-badge" class="px-1.5 py-0.5 rounded-full bg-ambient-cyan/15 border border-ambient-cyan/35 font-ambient-mono font-light text-label-sm text-ambient-cyan tabular-nums">2</span>
+          </div>
+          <button id="proto-clear-notifs" type="button" class="font-ambient-sans font-light text-label-sm text-ambient-ice/70 hover:text-ambient-ice">limpiar</button>
+        </div>
+
+        <div id="proto-notif-list" class="flex flex-col gap-2.5">
+          <article class="proto-notif-item rounded-md bg-ambient-base/45 border border-ambient-ice/15 p-3 flex flex-col gap-1.5">
+            <header class="flex items-center justify-between">
+              <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">actualización lista</span>
+              <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">2m</span>
+            </header>
+            <p class="font-ambient-sans font-light text-label-sm text-ambient-ice/70">linux-image-6.12 · mesa-vulkan</p>
+            <div class="flex justify-end">
+              <button type="button" class="proto-dismiss font-ambient-sans font-light text-label-sm text-ambient-cyan hover:text-ambient-ice">descartar</button>
+            </div>
+          </article>
+
+          <article class="proto-notif-item rounded-md bg-ambient-base/45 border border-ambient-ice/15 p-3 flex flex-col gap-1.5">
+            <header class="flex items-center justify-between">
+              <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">v-core compositor</span>
+              <span class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">14m</span>
+            </header>
+            <p class="font-ambient-sans font-light text-label-sm text-ambient-ice/70">pantalla dp-1 calibrada a 144 hz.</p>
+            <div class="flex justify-end">
+              <button type="button" class="proto-dismiss font-ambient-sans font-light text-label-sm text-ambient-cyan hover:text-ambient-ice">descartar</button>
+            </div>
+          </article>
+        </div>
+
+        <div id="proto-notif-empty" hidden class="flex-1 flex flex-col items-center justify-center gap-1.5 text-center">
+          <span class="material-symbols-outlined text-[20px] text-ambient-ice/50" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">notifications_off</span>
+          <span class="font-ambient-sans font-light text-label-sm text-ambient-ice/65">sin notificaciones</span>
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- 4. Bottom Floating Taskbar / Dock (Centered, Compact, 5 Thin-Line Monochromatic Icons) -->
+    <footer class="relative z-30 w-full pb-3 flex justify-center pointer-events-none">
+      <nav aria-label="Barra de tareas" class="animate-ambient-enter pointer-events-auto rounded-lg bg-ambient-glass/75 backdrop-blur-2xl border border-ambient-ice/15 px-2.5 py-2 shadow-2xl flex items-center gap-2">
+        <!-- Terminal -->
+        <button id="dock-btn-terminal" type="button" aria-label="Terminal" aria-pressed="false" class="group relative w-9 h-9 rounded-sm hover:bg-ambient-ice/10 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[19px] text-ambient-ice/80 group-hover:text-ambient-ice" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">terminal</span>
+          <span id="dock-dot-terminal" class="hidden absolute -bottom-0.5 w-1 h-1 rounded-full bg-ambient-cyan shadow-[0_0_6px_rgba(125,211,252,0.9)]"></span>
+        </button>
+
+        <!-- Gestor de Archivos -->
+        <button id="dock-btn-files" type="button" aria-label="Gestor de Archivos" aria-pressed="false" class="group relative w-9 h-9 rounded-sm hover:bg-ambient-ice/10 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[19px] text-ambient-ice/80 group-hover:text-ambient-ice" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">folder</span>
+          <span id="dock-dot-files" class="hidden absolute -bottom-0.5 w-1 h-1 rounded-full bg-ambient-cyan shadow-[0_0_6px_rgba(125,211,252,0.9)]"></span>
+        </button>
+
+        <!-- Navegador -->
+        <button type="button" aria-label="Navegador" aria-pressed="false" class="dock-app group relative w-9 h-9 rounded-sm hover:bg-ambient-ice/10 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[19px] text-ambient-ice/80 group-hover:text-ambient-ice" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">public</span>
+          <span class="dock-dot hidden absolute -bottom-0.5 w-1 h-1 rounded-full bg-ambient-cyan shadow-[0_0_6px_rgba(125,211,252,0.9)]"></span>
+        </button>
+
+        <!-- Editor de Código -->
+        <button type="button" aria-label="Editor de Código" aria-pressed="false" class="dock-app group relative w-9 h-9 rounded-sm hover:bg-ambient-ice/10 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[19px] text-ambient-ice/80 group-hover:text-ambient-ice" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">code</span>
+          <span class="dock-dot hidden absolute -bottom-0.5 w-1 h-1 rounded-full bg-ambient-cyan shadow-[0_0_6px_rgba(125,211,252,0.9)]"></span>
+        </button>
+
+        <!-- Ajustes -->
+        <button id="dock-btn-settings" type="button" aria-label="Ajustes" aria-pressed="false" class="group relative w-9 h-9 rounded-sm hover:bg-ambient-ice/10 flex items-center justify-center transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+          <span class="material-symbols-outlined text-[19px] text-ambient-ice/80 group-hover:text-ambient-ice" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">tune</span>
+          <span id="dock-dot-settings" class="hidden absolute -bottom-0.5 w-1 h-1 rounded-full bg-ambient-cyan shadow-[0_0_6px_rgba(125,211,252,0.9)]"></span>
+        </button>
+      </nav>
+    </footer>
+
+    <!-- OVERLAY E: Full-Screen Lock / Login Overlay (Opened from Lock Icon) -->
+    <div id="overlay-lock" hidden class="animate-ambient-lock absolute inset-0 z-50 bg-ambient-base/75 backdrop-blur-2xl flex flex-col items-center justify-center px-6 gap-6 transition-[opacity,transform,filter] duration-500 ease-out">
+      <div id="lock-halo" class="animate-lock-halo pointer-events-none absolute w-[420px] h-[420px] rounded-full bg-ambient-cyan/10 blur-3xl"></div>
+
+      <div id="lock-clock-wrap" class="animate-lock-clock relative z-10 flex flex-col items-center gap-1.5 text-center transition-[opacity,transform,filter] duration-300 ease-out">
+        <time class="font-ambient-mono font-light text-[52px] leading-none text-ambient-ice tabular-nums">14:30</time>
+        <span class="ambient-wordmark font-ambient-sans font-extralight lowercase text-[12px] text-ambient-ice/75">v - o s</span>
+      </div>
+
+      <form id="proto-lock-form" class="animate-lock-card relative z-10 w-full max-w-[320px] rounded-lg bg-ambient-glass/85 border border-ambient-ice/15 p-5 shadow-2xl flex flex-col gap-3.5 transition-[opacity,transform,filter] duration-300 ease-out">
+        <div class="flex items-center gap-3">
+          <div id="lock-avatar" class="w-9 h-9 rounded-full bg-ambient-base/75 border border-ambient-cyan/40 flex items-center justify-center shrink-0 transition-[border-color,box-shadow,background-color] duration-300">
+            <span class="font-ambient-sans font-light text-[14px] text-ambient-cyan" aria-hidden="true">k</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-ambient-sans font-light text-body-sm text-ambient-ice">kieran vance</span>
+            <span id="lock-status" class="font-ambient-mono font-light text-label-sm text-ambient-ice/65 transition-colors duration-200">wayland · bloqueado</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 flex items-center">
+            <input id="proto-lock-pw" type="password" autocomplete="current-password" placeholder="contraseña" class="w-full rounded bg-ambient-base/75 border border-ambient-ice/15 pl-3 pr-8 py-2 font-ambient-sans font-light text-body-sm text-ambient-ice placeholder:text-ambient-ice/45 focus:outline-none focus:border-ambient-cyan/70 focus-visible:ring-1 focus-visible:ring-ambient-cyan">
+            <button id="proto-lock-eye-btn" type="button" aria-label="Mostrar contraseña" class="absolute right-2 w-6 h-6 rounded-sm inline-flex items-center justify-center text-ambient-ice/60 hover:text-ambient-ice transition-colors duration-state-change">
+              <span id="proto-lock-eye" class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;wght&#39; 200;" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+          <button id="proto-lock-submit" type="submit" aria-label="Iniciar sesión" class="w-9 h-9 shrink-0 rounded bg-ambient-cyan/20 border border-ambient-cyan/50 text-ambient-cyan hover:bg-ambient-cyan/30 inline-flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: &#39;wght&#39; 250;" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span id="proto-lock-hint" class="font-ambient-mono font-light text-label-sm text-ambient-ice/60">escribí algo o usá acceso rápido</span>
+          <button id="proto-lock-quick" type="button" class="font-ambient-mono font-light text-label-sm text-ambient-cyan hover:text-ambient-ice transition-colors duration-state-change">
+            entrar
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var overlayLauncher = document.getElementById('overlay-launcher');
+      var overlaySettings = document.getElementById('overlay-settings');
+      var overlaySwitcher = document.getElementById('overlay-switcher');
+      var overlayFiles = document.getElementById('overlay-files');
+      var overlayTerminal = document.getElementById('overlay-terminal');
+      var overlayNotifs = document.getElementById('overlay-notifs');
+      var overlayLock = document.getElementById('overlay-lock');
+      var dockDotFiles = document.getElementById('dock-dot-files');
+      var dockDotTerminal = document.getElementById('dock-dot-terminal');
+
+      var exitTimers = new WeakMap();
+      function showOverlay(el, exitClass) {
+        if (!el) return;
+        var prev = exitTimers.get(el);
+        if (prev) { clearTimeout(prev); exitTimers.delete(el); }
+        el.classList.remove(exitClass || 'animate-ambient-exit');
+        el.hidden = false;
+        void el.offsetWidth;
+      }
+      function hideOverlay(el, exitClass) {
+        if (!el || el.hidden) return;
+        var cls = exitClass || 'animate-ambient-exit';
+        if (el.classList.contains(cls)) return;
+        el.classList.add(cls);
+        var t = setTimeout(function () {
+          el.hidden = true;
+          el.classList.remove(cls);
+          exitTimers.delete(el);
+        }, 190);
+        exitTimers.set(el, t);
+      }
+
+      function closeCenterOverlays(exceptEl) {
+        [overlayLauncher, overlaySettings, overlaySwitcher, overlayFiles, overlayTerminal].forEach(function (el) {
+          if (el && el !== exceptEl) hideOverlay(el, 'animate-ambient-exit');
+        });
+        if (exceptEl !== overlayFiles && dockDotFiles) dockDotFiles.classList.add('hidden');
+        if (exceptEl !== overlayTerminal && dockDotTerminal) dockDotTerminal.classList.add('hidden');
+      }
+
+      // Terminal toggle from Dock
+      var dockTerminal = document.getElementById('dock-btn-terminal');
+      var closeTerminal = document.getElementById('close-terminal');
+      var termInput = document.getElementById('term-input');
+      function toggleTerminal(forceOpen) {
+        if (!overlayTerminal) return;
+        var isClosed = overlayTerminal.hidden || overlayTerminal.classList.contains('animate-ambient-exit');
+        var open = typeof forceOpen === 'boolean' ? forceOpen : isClosed;
+        if (open) {
+          closeCenterOverlays(overlayTerminal);
+          if (dockDotSettings) dockDotSettings.classList.add('hidden');
+          if (tbTaskSettings) tbTaskSettings.hidden = true;
+          showOverlay(overlayTerminal, 'animate-ambient-exit');
+          if (termInput) setTimeout(function () { termInput.focus(); }, 60);
+        } else {
+          hideOverlay(overlayTerminal, 'animate-ambient-exit');
+        }
+        if (dockDotTerminal) dockDotTerminal.classList.toggle('hidden', !open);
+      }
+      if (dockTerminal) dockTerminal.addEventListener('click', function () { toggleTerminal(); });
+      if (closeTerminal) closeTerminal.addEventListener('click', function () { toggleTerminal(false); });
+
+      // File Explorer toggle from Dock
+      var dockFiles = document.getElementById('dock-btn-files');
+      var closeFiles = document.getElementById('close-files');
+      function toggleFiles(forceOpen) {
+        if (!overlayFiles) return;
+        var isClosed = overlayFiles.hidden || overlayFiles.classList.contains('animate-ambient-exit');
+        var open = typeof forceOpen === 'boolean' ? forceOpen : isClosed;
+        if (open) {
+          closeCenterOverlays(overlayFiles);
+          if (dockDotSettings) dockDotSettings.classList.add('hidden');
+          if (tbTaskSettings) tbTaskSettings.hidden = true;
+          showOverlay(overlayFiles, 'animate-ambient-exit');
+        } else {
+          hideOverlay(overlayFiles, 'animate-ambient-exit');
+        }
+        if (dockDotFiles) dockDotFiles.classList.toggle('hidden', !open);
+      }
+      if (dockFiles) dockFiles.addEventListener('click', function () { toggleFiles(); });
+      if (closeFiles) closeFiles.addEventListener('click', function () { toggleFiles(false); });
+
+      // Launcher toggle (Top bar + Taskbar)
+      var btnLauncher = document.getElementById('btn-toggle-launcher');
+      var tbLauncher = document.getElementById('tb-btn-launcher');
+      var closeLauncher = document.getElementById('close-launcher');
+      function toggleLauncher() {
+        if (!overlayLauncher) return;
+        var willOpen = overlayLauncher.hidden || overlayLauncher.classList.contains('animate-ambient-exit');
+        if (willOpen) {
+          closeCenterOverlays(overlayLauncher);
+          showOverlay(overlayLauncher, 'animate-ambient-exit');
+          if (dockDotSettings) dockDotSettings.classList.add('hidden');
+          if (tbTaskSettings) tbTaskSettings.hidden = true;
+        } else {
+          hideOverlay(overlayLauncher, 'animate-ambient-exit');
+        }
+      }
+      if (btnLauncher) btnLauncher.addEventListener('click', toggleLauncher);
+      if (tbLauncher) tbLauncher.addEventListener('click', toggleLauncher);
+      if (closeLauncher && overlayLauncher) {
+        closeLauncher.addEventListener('click', function () { hideOverlay(overlayLauncher, 'animate-ambient-exit'); });
+      }
+
+      // Settings toggle from Dock + Taskbar pill
+      var dockSettings = document.getElementById('dock-btn-settings');
+      var dockDotSettings = document.getElementById('dock-dot-settings');
+      var tbTaskSettings = document.getElementById('tb-task-settings');
+      var closeSettings = document.getElementById('close-settings');
+      function toggleSettings(forceOpen) {
+        if (!overlaySettings) return;
+        var isClosed = overlaySettings.hidden || overlaySettings.classList.contains('animate-ambient-exit');
+        var open = typeof forceOpen === 'boolean' ? forceOpen : isClosed;
+        if (open) {
+          closeCenterOverlays(overlaySettings);
+          showOverlay(overlaySettings, 'animate-ambient-exit');
+        } else {
+          hideOverlay(overlaySettings, 'animate-ambient-exit');
+        }
+        if (dockDotSettings) dockDotSettings.classList.toggle('hidden', !open);
+        if (tbTaskSettings) tbTaskSettings.hidden = !open;
+      }
+      if (dockSettings) dockSettings.addEventListener('click', function () { toggleSettings(); });
+      if (tbTaskSettings) tbTaskSettings.addEventListener('click', function () { toggleSettings(); });
+      if (closeSettings) closeSettings.addEventListener('click', function () { toggleSettings(false); });
+
+      // Taskbar task pills active state
+      document.querySelectorAll('.tb-task').forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          document.querySelectorAll('.tb-task').forEach(function (p) {
+            var active = p === pill;
+            var dot = p.querySelector('span:first-child');
+            p.classList.toggle('bg-ambient-cyan/15', active);
+            p.classList.toggle('border-ambient-cyan/35', active);
+            p.classList.toggle('text-ambient-ice', active);
+            p.classList.toggle('bg-ambient-base/45', !active);
+            p.classList.toggle('border-ambient-ice/10', !active);
+            p.classList.toggle('text-ambient-ice/80', !active);
+            if (dot) {
+              dot.classList.toggle('bg-ambient-cyan', active);
+              dot.classList.toggle('bg-ambient-ice/40', !active);
+            }
+          });
+        });
+      });
+
+      // Task Switcher toggle (Top bar + Taskbar)
+      var btnSwitcher = document.getElementById('btn-toggle-switcher');
+      var tbSwitcher = document.getElementById('tb-btn-switcher');
+      var closeSwitcher = document.getElementById('close-switcher');
+      function toggleSwitcher() {
+        if (!overlaySwitcher) return;
+        var willOpen = overlaySwitcher.hidden || overlaySwitcher.classList.contains('animate-ambient-exit');
+        if (willOpen) {
+          closeCenterOverlays(overlaySwitcher);
+          showOverlay(overlaySwitcher, 'animate-ambient-exit');
+          if (dockDotSettings) dockDotSettings.classList.add('hidden');
+          if (tbTaskSettings) tbTaskSettings.hidden = true;
+        } else {
+          hideOverlay(overlaySwitcher, 'animate-ambient-exit');
+        }
+      }
+      if (btnSwitcher) btnSwitcher.addEventListener('click', toggleSwitcher);
+      if (tbSwitcher) tbSwitcher.addEventListener('click', toggleSwitcher);
+      if (closeSwitcher && overlaySwitcher) {
+        closeSwitcher.addEventListener('click', function () { hideOverlay(overlaySwitcher, 'animate-ambient-exit'); });
+      }
+
+      // Notification drawer toggle
+      var btnNotifs = document.getElementById('btn-toggle-notifs');
+      if (btnNotifs && overlayNotifs) {
+        btnNotifs.addEventListener('click', function () {
+          var willOpen = overlayNotifs.hidden || overlayNotifs.classList.contains('animate-ambient-slide-exit');
+          if (willOpen) {
+            showOverlay(overlayNotifs, 'animate-ambient-slide-exit');
+          } else {
+            hideOverlay(overlayNotifs, 'animate-ambient-slide-exit');
+          }
+        });
+      }
+
+      // Lock / Login screen toggle
+      var btnLock = document.getElementById('btn-lock-screen');
+      var lockClock = document.getElementById('lock-clock-wrap');
+      var lockAvatar = document.getElementById('lock-avatar');
+      var lockStatus = document.getElementById('lock-status');
+      var lockForm = document.getElementById('proto-lock-form');
+      var lockPw = document.getElementById('proto-lock-pw');
+      var lockEyeBtn = document.getElementById('proto-lock-eye-btn');
+      var lockEye = document.getElementById('proto-lock-eye');
+      var lockQuick = document.getElementById('proto-lock-quick');
+      var lockHint = document.getElementById('proto-lock-hint');
+      var lockUnlocking = false;
+
+      function unlockSession() {
+        if (!overlayLock || lockUnlocking) return;
+        lockUnlocking = true;
+
+        // Stage 1: Avatar glow + welcome status
+        if (lockAvatar) {
+          lockAvatar.classList.add('border-ambient-cyan', 'bg-ambient-cyan/25', 'shadow-[0_0_18px_rgba(125,211,252,0.5)]');
+        }
+        if (lockStatus) {
+          lockStatus.textContent = 'bienvenido, kieran';
+          lockStatus.classList.remove('text-ambient-ice/60');
+          lockStatus.classList.add('text-ambient-cyan');
+        }
+
+        // Stage 2: Split & dissolve clock upward, card downward, backdrop blur fade
+        setTimeout(function () {
+          if (lockClock) {
+            lockClock.style.transition = 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease, filter 360ms ease';
+            lockClock.style.transform = 'translateY(-24px)';
+            lockClock.style.opacity = '0';
+            lockClock.style.filter = 'blur(4px)';
+          }
+          if (lockForm) {
+            lockForm.style.transition = 'transform 440ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease, filter 380ms ease';
+            lockForm.style.transform = 'translateY(18px) scale(0.95)';
+            lockForm.style.opacity = '0';
+            lockForm.style.filter = 'blur(6px)';
+          }
+          overlayLock.style.opacity = '0';
+          overlayLock.style.filter = 'blur(12px)';
+        }, 140);
+
+        // Stage 3: Hide and reset for next lock
+        setTimeout(function () {
+          overlayLock.hidden = true;
+          overlayLock.style.opacity = '';
+          overlayLock.style.filter = '';
+          if (lockClock) {
+            lockClock.style.transition = '';
+            lockClock.style.transform = '';
+            lockClock.style.opacity = '';
+            lockClock.style.filter = '';
+          }
+          if (lockForm) {
+            lockForm.style.transition = '';
+            lockForm.style.transform = '';
+            lockForm.style.opacity = '';
+            lockForm.style.filter = '';
+          }
+          if (lockAvatar) {
+            lockAvatar.classList.remove('border-ambient-cyan', 'bg-ambient-cyan/25', 'shadow-[0_0_18px_rgba(125,211,252,0.5)]');
+          }
+          if (lockStatus) {
+            lockStatus.textContent = 'wayland · bloqueado';
+            lockStatus.classList.remove('text-ambient-cyan');
+            lockStatus.classList.add('text-ambient-ice/60');
+          }
+          if (lockPw) lockPw.value = '';
+          if (lockHint) {
+            lockHint.textContent = 'escribí algo o usá acceso rápido';
+            lockHint.classList.remove('text-error');
+            lockHint.classList.add('text-ambient-ice/60');
+          }
+          lockUnlocking = false;
+        }, 560);
+      }
+
+      if (btnLock && overlayLock) {
+        btnLock.addEventListener('click', function () {
+          lockUnlocking = false;
+          overlayLock.hidden = false;
+          if (lockClock) {
+            lockClock.classList.remove('animate-lock-clock');
+            void lockClock.offsetWidth;
+            lockClock.classList.add('animate-lock-clock');
+          }
+          if (lockForm) {
+            lockForm.classList.remove('animate-lock-card');
+            void lockForm.offsetWidth;
+            lockForm.classList.add('animate-lock-card');
+          }
+          if (lockPw) lockPw.focus();
+        });
+      }
+      if (lockEyeBtn && lockPw && lockEye) {
+        lockEyeBtn.addEventListener('click', function () {
+          var isPw = lockPw.type === 'password';
+          lockPw.type = isPw ? 'text' : 'password';
+          lockEye.textContent = isPw ? 'visibility_off' : 'visibility';
+        });
+      }
+      if (lockQuick) {
+        lockQuick.addEventListener('click', unlockSession);
+      }
+      if (lockForm && overlayLock && lockPw) {
+        lockForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!lockPw.value.trim()) {
+            lockForm.classList.remove('animate-ambient-shake');
+            void lockForm.offsetWidth;
+            lockForm.classList.add('animate-ambient-shake');
+            if (lockHint) {
+              lockHint.textContent = 'ingresá texto o tocá entrar';
+              lockHint.classList.remove('text-ambient-ice/60');
+              lockHint.classList.add('text-error');
+            }
+            lockPw.focus();
+            return;
+          }
+          unlockSession();
+        });
+      }
+
+      // Workspace dots
+      var wsDots = document.querySelectorAll('.ws-dot');
+      wsDots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          wsDots.forEach(function (d) {
+            var active = d === dot;
+            d.classList.toggle('w-4', active);
+            d.classList.toggle('bg-ambient-cyan', active);
+            d.classList.toggle('w-1.5', !active);
+            d.classList.toggle('bg-ambient-ice/30', !active);
+          });
+        });
+      });
+
+      // Sliders (brightness actually dims/brightens scrim)
+      var scrim = document.getElementById('os-brightness-scrim');
+      document.querySelectorAll('.ambient-slider').forEach(function (slider) {
+        slider.addEventListener('click', function (e) {
+          var rect = slider.getBoundingClientRect();
+          var pct = Math.round(Math.max(10, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)));
+          var fill = slider.querySelector('.ambient-slider-fill');
+          var valEl = slider.parentElement ? slider.parentElement.querySelector('.ambient-slider-val') : null;
+          if (fill) fill.style.width = pct + '%';
+          if (valEl) valEl.textContent = pct + '%';
+          if (slider.getAttribute('data-slider') === 'brightness' && scrim) {
+            var opacity = 0.7 - (pct / 100) * 0.55;
+            scrim.style.opacity = String(opacity.toFixed(2));
+          }
+        });
+      });
+
+      // Switches
+      var nightTint = document.getElementById('os-nightlight-tint');
+      var filmGrain = document.querySelector('.film-grain');
+      document.querySelectorAll('.ambient-switch').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var next = btn.getAttribute('aria-checked') !== 'true';
+          btn.setAttribute('aria-checked', String(next));
+          var thumb = btn.querySelector('span');
+          btn.classList.toggle('bg-ambient-cyan/30', next);
+          btn.classList.toggle('border-ambient-cyan/50', next);
+          btn.classList.toggle('bg-ambient-base/75', !next);
+          btn.classList.toggle('border-ambient-ice/15', !next);
+          if (thumb) {
+            thumb.classList.toggle('translate-x-4', next);
+            thumb.classList.toggle('bg-ambient-cyan', next);
+            thumb.classList.toggle('translate-x-0.5', !next);
+            thumb.classList.toggle('bg-ambient-ice/60', !next);
+          }
+          if (btn.id === 'sw-nightlight' && nightTint) {
+            nightTint.style.opacity = next ? '1' : '0';
+          }
+          if (btn.id === 'proto-sw-grain' && filmGrain) {
+            filmGrain.style.opacity = next ? '1' : '0';
+          }
+          if (btn.id === 'proto-sw-blur' && overlaySettings) {
+            overlaySettings.classList.toggle('backdrop-blur-2xl', next);
+            overlaySettings.classList.toggle('backdrop-blur-none', !next);
+          }
+        });
+      });
+
+      // Ambient player & playlist
+      var tracks = [
+        { title: 'snowfall', sub: 'øneheart · dark ambient', dur: '03:18', durSec: 198, pct: 52, elapsed: '01:42' },
+        { title: 'apathy', sub: 'øneheart · dark ambient', dur: '02:44', durSec: 164, pct: 28, elapsed: '00:46' },
+        { title: 'watching the stars', sub: 'øneheart · dark ambient', dur: '03:05', durSec: 185, pct: 35, elapsed: '01:05' },
+        { title: 'nocturne', sub: 'antent · dreamscape', dur: '02:56', durSec: 176, pct: 40, elapsed: '01:10' }
+      ];
+      var trackIdx = 0;
+      var trackEl = document.getElementById('player-track');
+      var subEl = document.getElementById('player-sub');
+      var elapsedEl = document.getElementById('player-elapsed');
+      var durEl = document.getElementById('player-duration');
+      var progEl = document.getElementById('player-progress');
+      var progFill = document.getElementById('player-progress-fill');
+      var playlistRows = document.querySelectorAll('.playlist-track');
+      var playBtn = document.getElementById('ambient-play-btn');
+      var playIcon = document.getElementById('ambient-play-icon');
+      var waveBars = document.querySelectorAll('.wave-bar');
+      function formatTime(sec) {
+        var m = Math.floor(sec / 60);
+        var s = Math.floor(sec % 60);
+        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+      function setTrack(i) {
+        trackIdx = (i + tracks.length) % tracks.length;
+        var t = tracks[trackIdx];
+        if (trackEl) trackEl.textContent = t.title;
+        if (subEl) subEl.textContent = t.sub;
+        if (durEl) durEl.textContent = t.dur;
+        if (elapsedEl) elapsedEl.textContent = t.elapsed;
+        if (progFill) progFill.style.width = t.pct + '%';
+        if (progEl) progEl.setAttribute('aria-valuenow', String(t.pct));
+        playlistRows.forEach(function (row, idx) {
+          var active = idx === trackIdx;
+          row.classList.toggle('bg-ambient-cyan/10', active);
+          row.classList.toggle('border-ambient-cyan', active);
+          row.classList.toggle('border-transparent', !active);
+          row.classList.toggle('hover:bg-ambient-ice/5', !active);
+          var num = row.querySelector('.track-num');
+          if (num) {
+            num.classList.toggle('text-ambient-cyan', active);
+            num.classList.toggle('text-ambient-ice/65', !active);
+          }
+        });
+      }
+      playlistRows.forEach(function (row) {
+        row.addEventListener('click', function () {
+          var idx = parseInt(row.getAttribute('data-track-index') || '0', 10);
+          setTrack(idx);
+        });
+      });
+      if (progEl && progFill) {
+        progEl.addEventListener('click', function (e) {
+          var rect = progEl.getBoundingClientRect();
+          var pct = Math.round(Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)));
+          progFill.style.width = pct + '%';
+          progEl.setAttribute('aria-valuenow', String(pct));
+          if (elapsedEl) elapsedEl.textContent = formatTime((pct / 100) * tracks[trackIdx].durSec);
+        });
+      }
+      var prevBtn = document.getElementById('btn-prev-track');
+      var nextBtn = document.getElementById('btn-next-track');
+      if (prevBtn) prevBtn.addEventListener('click', function () { setTrack(trackIdx - 1); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { setTrack(trackIdx + 1); });
+      if (playBtn && playIcon) {
+        playBtn.addEventListener('click', function () {
+          var next = playBtn.getAttribute('aria-pressed') !== 'true';
+          playBtn.setAttribute('aria-pressed', String(next));
+          playIcon.textContent = next ? 'pause' : 'play_arrow';
+          waveBars.forEach(function (bar) { bar.classList.toggle('wave-bar-paused', !next); });
+        });
+      }
+
+      // Settings categories & radius
+      var setTitle = document.getElementById('proto-settings-title');
+      var setSub = document.getElementById('proto-settings-sub');
+      var setPanes = document.querySelectorAll('.proto-set-pane');
+      document.querySelectorAll('.proto-set-cat').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var cat = btn.getAttribute('data-cat');
+          document.querySelectorAll('.proto-set-cat').forEach(function (b) {
+            var curr = b === btn;
+            b.classList.toggle('bg-ambient-cyan/15', curr);
+            b.classList.toggle('border', curr);
+            b.classList.toggle('border-ambient-cyan/35', curr);
+            b.classList.toggle('text-ambient-ice', curr);
+            b.classList.toggle('text-ambient-ice/75', !curr);
+            var ic = b.querySelector('.material-symbols-outlined');
+            if (ic) ic.classList.toggle('text-ambient-cyan', curr);
+          });
+          if (setTitle) setTitle.textContent = btn.getAttribute('data-title') || 'atmósfera y vidrio';
+          if (setSub) setSub.textContent = btn.getAttribute('data-sub') || '';
+          setPanes.forEach(function (pane) {
+            var match = pane.getAttribute('data-cat') === cat;
+            pane.hidden = !match;
+            if (match) {
+              pane.classList.remove('animate-ambient-pane');
+              void pane.offsetWidth;
+              pane.classList.add('animate-ambient-pane');
+            }
+          });
+        });
+      });
+      document.querySelectorAll('.proto-rad').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var rad = btn.getAttribute('data-radius');
+          if (overlaySettings && rad) {
+            overlaySettings.classList.remove('rounded-sm', 'rounded-lg', 'rounded-xl');
+            overlaySettings.classList.add(rad);
+          }
+          document.querySelectorAll('.proto-rad').forEach(function (b) {
+            var curr = b === btn;
+            b.classList.toggle('bg-ambient-cyan/20', curr);
+            b.classList.toggle('border', curr);
+            b.classList.toggle('border-ambient-cyan/40', curr);
+            b.classList.toggle('text-ambient-ice', curr);
+            b.classList.toggle('text-ambient-ice/70', !curr);
+          });
+        });
+      });
+
+      // Launcher search & app click
+      var lSearch = document.getElementById('proto-launcher-search');
+      var lTiles = document.querySelectorAll('.proto-app-tile');
+      if (lSearch) {
+        lSearch.addEventListener('input', function () {
+          var q = lSearch.value.trim().toLowerCase();
+          lTiles.forEach(function (t) {
+            t.hidden = q && (t.getAttribute('data-name') || '').indexOf(q) === -1;
+          });
+        });
+      }
+      lTiles.forEach(function (t) {
+        t.addEventListener('click', function () {
+          var target = t.getAttribute('data-open');
+          if (target === 'settings') {
+            toggleSettings(true);
+          } else if (target === 'files') {
+            toggleFiles(true);
+          } else if (target === 'terminal') {
+            toggleTerminal(true);
+          } else if (overlayLauncher) {
+            hideOverlay(overlayLauncher, 'animate-ambient-exit');
+          }
+        });
+      });
+
+      // Interactive Terminal commands
+      var termForm = document.getElementById('term-form');
+      var termOutput = document.getElementById('term-output');
+      var termBody = document.getElementById('term-body');
+      function runTermCmd(raw) {
+        if (!termOutput) return;
+        var cmd = (raw || '').trim().toLowerCase();
+        if (!cmd) return;
+        if (cmd === 'clear') {
+          termOutput.innerHTML = '';
+          return;
+        }
+        var cmdRow = document.createElement('div');
+        cmdRow.className = 'flex items-center gap-2 text-ambient-ice/90';
+        cmdRow.innerHTML = '<span class="text-ambient-cyan">❯</span><span></span>';
+        cmdRow.querySelector('span:last-child').textContent = cmd;
+        termOutput.appendChild(cmdRow);
+
+        var res = document.createElement('div');
+        res.className = 'text-label-sm text-ambient-ice/75 pl-4';
+        if (cmd === 'ls') {
+          res.innerHTML = '<span class="text-ambient-cyan">proyectos/</span>  <span class="text-ambient-cyan">escritorio/</span>  notas.md  v-core.conf  init.sh';
+        } else if (cmd === 'help') {
+          res.textContent = 'comandos disponibles: fetch · ls · whoami · uname · date · clear';
+        } else if (cmd === 'whoami') {
+          res.textContent = 'kieran@observatory';
+        } else if (cmd === 'uname') {
+          res.textContent = 'Linux observatory 6.12.4-ambient x86_64 Wayland';
+        } else if (cmd === 'date') {
+          res.textContent = 'mar 15 dic 2026 · 14:30 UTC';
+        } else if (cmd === 'fetch' || cmd === 'sysfetch') {
+          res.textContent = 'entorno: ambient · wayland | núcleo: 6.12.4-ambient | mem: 2.4 / 16.0 gb';
+        } else {
+          res.className = 'text-label-sm text-error pl-4';
+          res.textContent = 'zsh: comando no encontrado: ' + cmd + ' (probá "help")';
+        }
+        termOutput.appendChild(res);
+        if (termBody) termBody.scrollTop = termBody.scrollHeight;
+      }
+      if (termForm && termInput) {
+        termForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          runTermCmd(termInput.value);
+          termInput.value = '';
+        });
+      }
+      document.querySelectorAll('.term-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          runTermCmd(chip.getAttribute('data-cmd') || '');
+          if (termInput) termInput.focus();
+        });
+      });
+
+      // File Explorer places & selection
+      var filesBreadcrumb = document.getElementById('files-breadcrumb');
+      var filesStatus = document.getElementById('files-status');
+      var filePanes = document.querySelectorAll('.file-folder-pane');
+      var fileItems = document.querySelectorAll('.file-item');
+      document.querySelectorAll('.file-place').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var folder = btn.getAttribute('data-folder');
+          document.querySelectorAll('.file-place').forEach(function (b) {
+            var curr = b === btn;
+            b.classList.toggle('bg-ambient-cyan/15', curr);
+            b.classList.toggle('border', curr);
+            b.classList.toggle('border-ambient-cyan/35', curr);
+            b.classList.toggle('text-ambient-ice', curr);
+            b.classList.toggle('text-ambient-ice/75', !curr);
+            var ic = b.querySelector('.material-symbols-outlined');
+            if (ic) ic.classList.toggle('text-ambient-cyan', curr);
+          });
+          if (filesBreadcrumb) filesBreadcrumb.textContent = btn.getAttribute('data-path') || '/home/kieran';
+          if (filesStatus) filesStatus.textContent = btn.getAttribute('data-count') || '6 elementos';
+          filePanes.forEach(function (pane) {
+            var match = pane.getAttribute('data-folder') === folder;
+            pane.hidden = !match;
+            if (match) {
+              pane.classList.remove('animate-ambient-pane');
+              void pane.offsetWidth;
+              pane.classList.add('animate-ambient-pane');
+            }
+          });
+        });
+      });
+      fileItems.forEach(function (item) {
+        item.addEventListener('click', function () {
+          fileItems.forEach(function (i) {
+            var curr = i === item;
+            i.classList.toggle('bg-ambient-cyan/15', curr);
+            i.classList.toggle('border-ambient-cyan/40', curr);
+            i.classList.toggle('bg-ambient-base/40', !curr);
+            i.classList.toggle('border-ambient-ice/10', !curr);
+          });
+          if (filesStatus) filesStatus.textContent = item.getAttribute('data-meta') || '1 elemento seleccionado';
+        });
+      });
+
+      // Task switcher cards
+      document.querySelectorAll('.proto-ts-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          document.querySelectorAll('.proto-ts-card').forEach(function (c) {
+            var curr = c === card;
+            c.classList.toggle('bg-ambient-base/70', curr);
+            c.classList.toggle('border-ambient-cyan/60', curr);
+            c.classList.toggle('bg-ambient-base/45', !curr);
+            c.classList.toggle('border-ambient-ice/15', !curr);
+          });
+        });
+      });
+
+      // Notifications dismiss
+      var pList = document.getElementById('proto-notif-list');
+      var pEmpty = document.getElementById('proto-notif-empty');
+      var pBadge = document.getElementById('proto-notif-badge');
+      var pClear = document.getElementById('proto-clear-notifs');
+      function updatePCount() {
+        if (!pList || !pEmpty || !pBadge) return;
+        var rem = pList.querySelectorAll('.proto-notif-item:not([hidden])').length;
+        pBadge.textContent = String(rem);
+        if (rem === 0) { pList.hidden = true; pEmpty.hidden = false; }
+      }
+      if (pClear && pList && pEmpty && pBadge) {
+        pClear.addEventListener('click', function () {
+          pList.hidden = true; pEmpty.hidden = false; pBadge.textContent = '0';
+        });
+      }
+      document.querySelectorAll('.proto-dismiss').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = btn.closest('.proto-notif-item');
+          if (!item) return;
+          item.style.transition = 'opacity 150ms, transform 150ms';
+          item.style.opacity = '0';
+          item.style.transform = 'translateX(10px)';
+          setTimeout(function () { item.hidden = true; updatePCount(); }, 150);
+        });
+      });
+
+      // Dock active dots
+      document.querySelectorAll('.dock-app').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var next = btn.getAttribute('aria-pressed') !== 'true';
+          btn.setAttribute('aria-pressed', String(next));
+          var dot = btn.querySelector('.dock-dot');
+          if (dot) dot.classList.toggle('hidden', !next);
+        });
+      });
+
+      // Escape closes overlays
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeCenterOverlays();
+          if (dockDotSettings) dockDotSettings.classList.add('hidden');
+          if (tbTaskSettings) tbTaskSettings.hidden = true;
+          hideOverlay(overlayNotifs, 'animate-ambient-slide-exit');
+        }
+      });
+    })();
+  </script>
+
+
+
+</body></html>
