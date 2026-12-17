@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Menu de V-OS
+Exec=/usr/bin/vos-menu
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=1

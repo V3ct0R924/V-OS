@@ -3,6 +3,6 @@ Type=Application
 Name=Instalar driver NVIDIA
 Comment=Para usar la placa de video en Blender
 Exec=/usr/bin/vos-nvidia
-Icon=preferences-system
+Icon=system-software-install
 Terminal=true
 Categories=System;

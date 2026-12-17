@@ -42,3 +42,11 @@ for (var j = 0; j < escritorios.length; j++) {
     e.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     e.writeConfig("Image", "file:///usr/share/backgrounds/vos/fondo.png");
 }
+
+// Reproductor abajo a la derecha, como en el diseno. Las coordenadas del
+// escritorio empiezan debajo de la barra flotante, de ahi el descuento.
+for (var k = 0; k < escritorios.length; k++) {
+    var pantalla = escritorios[k];
+    var g = screenGeometry(pantalla.screen);
+    pantalla.addWidget("org.vos.musica", g.width - 460 - 16, g.height - 236 - 16 - (barra.height + 18), 460, 236);
+}

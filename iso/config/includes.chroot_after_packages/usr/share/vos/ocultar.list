@@ -1,0 +1,57 @@
+# Entradas del menu que V-OS esconde (una por linea, se admiten comodines).
+# Son identificadores de /usr/share/applications, sin ".desktop".
+# Esconder no desinstala: el programa sigue ahi y se puede abrir desde la terminal.
+# Para volver a mostrar una: borrar su archivo en ~/.local/share/applications
+# (V-OS no la vuelve a esconder).
+
+# Reemplazados por Archivos y Ajustes de V-OS
+org.kde.dolphin
+kdesystemsettings
+systemsettings
+org.kde.kinfocenter
+org.kde.kmenuedit
+
+# Correo, agenda y noticias de KDE (no vienen al caso en este sistema)
+org.kde.akregator
+org.kde.kmail2
+org.kde.korganizer
+org.kde.kontact
+org.kde.kaddressbook
+org.kde.knotes
+org.kde.kjots
+org.kde.kalarm
+org.kde.kmousetool
+org.kde.kmouth
+
+# Ayuda y bienvenida
+org.kde.khelpcenter
+khelpcenter
+org.kde.plasma-welcome
+org.kde.plasma.welcome
+debian-reference*
+info
+org.kde.kfind
+org.kde.konqueror
+
+# Herramientas internas que confunden
+org.kde.drkonqi.coredump.gui
+org.kde.plasma.emojier
+org.kde.kcolorschemeeditor
+org.kde.keditfiletype
+org.kde.kfontview
+org.kde.kfontinst
+org.kde.knetattach
+org.kde.vpnimport
+org.kde.kwalletmanager5
+org.kde.kwalletmanager
+org.kde.kdeconnect*
+org.kde.plasmawindowed
+display-im7*
+xterm
+uxterm
+debian-xterm
+debian-uxterm
+python3.*
+lstopo
+qv4l2
+qvidcap

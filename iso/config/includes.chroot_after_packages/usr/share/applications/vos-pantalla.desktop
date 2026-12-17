@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ajustar pantalla HDMI
+Comment=Agrega la resolucion propia de tu monitor (ver /etc/v-os/pantalla.conf)
+Exec=konsole --hold -e /usr/bin/vos-pantalla activar
+Icon=desktop_windows
+Terminal=false
+Categories=System;Settings;

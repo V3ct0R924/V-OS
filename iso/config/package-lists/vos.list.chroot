@@ -44,9 +44,12 @@ plymouth-themes
 qml-qt6
 qml6-module-qtquick-window
 qml6-module-qt-labs-folderlistmodel
+qml6-module-qtmultimedia
+libqt6multimedia6
 qml6-module-org-kde-plasma-plasma5support
 qml6-module-org-kde-kirigami
 libglib2.0-bin
 xdg-utils
+x11-xserver-utils
 fonts-inter
 fonts-jetbrains-mono

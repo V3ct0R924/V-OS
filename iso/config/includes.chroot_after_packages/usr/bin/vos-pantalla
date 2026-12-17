@@ -1,0 +1,108 @@
+#!/bin/bash
+# Agrega y usa una resolucion propia (por defecto 1842x1036 a 60 Hz, ver /etc/v-os/pantalla.conf).
+#   vos-pantalla probar    la prueba; si no confirmas en 15 s vuelve sola a la anterior
+#   vos-pantalla aplicar   la aplica sin preguntar (lo usa el inicio de sesion)
+#   vos-pantalla activar   la prueba y, si la confirmas, la deja puesta en cada inicio
+#   vos-pantalla quitar    desactiva el inicio automatico y vuelve a la resolucion normal
+#   vos-pantalla estado    muestra que metodo se usaria
+# Metodo: sesion X11 -> xrandr; sesion Wayland -> kscreen-doctor (Plasma 6.6 o mas nuevo).
+ANCHO=1842 ALTO=1036 HZ=60 SALIDA=
+# shellcheck disable=SC1091
+[ -r /etc/v-os/pantalla.conf ] && . /etc/v-os/pantalla.conf
+# shellcheck disable=SC1091
+[ -r "$HOME/.config/vos-pantalla.conf" ] && . "$HOME/.config/vos-pantalla.conf"
+auto="$HOME/.config/autostart/vos-pantalla.desktop"
+sesion=${XDG_SESSION_TYPE:-}
+[ -z "$sesion" ] && { [ -n "${WAYLAND_DISPLAY:-}" ] && sesion=wayland || sesion=x11; }
+
+# Linea de modo con blanking reducido (CVT-RB), valida para anchos que no son multiplo de 8.
+modo_x11() {
+    python3 -I - "$ANCHO" "$ALTO" "$HZ" <<'PY'
+import math, sys
+w, h, hz = (int(a) for a in sys.argv[1:4])
+hblank, hfp, hsync = 160, 48, 32
+vfp, vsync = 3, 5
+periodo = ((1e6 / hz) - 460.0) / h
+vbi = max(int(460.0 / periodo) + 1, vfp + vsync + 6)
+htotal, vtotal = w + hblank, h + vbi
+reloj = math.floor(hz * htotal * vtotal / 1e6 * 4) / 4
+print(f"{reloj:.2f} {w} {w+hfp} {w+hfp+hsync} {htotal} {h} {h+vfp} {h+vfp+vsync} {vtotal} +hsync -vsync")
+PY
+}
+
+salida_x11() {
+    [ -n "$SALIDA" ] && { echo "$SALIDA"; return; }
+    xrandr --query | awk '$2=="connected"{print $1}' | grep -i hdmi | head -n1 | grep . ||
+        xrandr --query | awk '$2=="connected"{print $1; exit}'
+}
+salida_wayland() {
+    [ -n "$SALIDA" ] && { echo "$SALIDA"; return; }
+    kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/{n=$3} /connected/ && n {print n}' | grep -i hdmi | head -n1 | grep . ||
+        kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'
+}
+version_plasma() {
+    v=$(plasmashell --version 2>/dev/null | awk '{print $2}')
+    [ -n "$v" ] || v=$(dpkg-query -W -f='${Version}' plasma-workspace 2>/dev/null | sed 's/^[0-9]*://')
+    echo "$v"
+}
+plasma_listo() {
+    v=$(version_plasma)
+    [ -n "$v" ] || return 1
+    mayor=${v%%.*}; resto=${v#*.}; menor=${resto%%.*}
+    [ "$mayor" -gt 6 ] || { [ "$mayor" -eq 6 ] && [ "$menor" -ge 6 ]; }
+}
+
+poner() {
+    nombre="${ANCHO}x${ALTO}"
+    if [ "$sesion" = x11 ]; then
+        command -v xrandr >/dev/null 2>&1 || { echo "Falta xrandr (paquete x11-xserver-utils)."; return 1; }
+        s=$(salida_x11); [ -n "$s" ] || { echo "No encontre ninguna pantalla conectada."; return 1; }
+        linea=$(modo_x11) || return 1
+        # shellcheck disable=SC2086
+        xrandr --newmode "$nombre" $linea 2>/dev/null
+        xrandr --addmode "$s" "$nombre" || { echo "La pantalla $s no acepto el modo $nombre."; return 1; }
+        xrandr --output "$s" --mode "$nombre" || return 1
+    else
+        plasma_listo || { echo "Wayland: hace falta Plasma 6.6 o mas nuevo para agregar resoluciones propias."
+                          echo "Tu version: $(version_plasma). Usa la sesion X11 o espera a un V-OS con Plasma nuevo."; return 2; }
+        s=$(salida_wayland); [ -n "$s" ] || { echo "No encontre ninguna pantalla conectada."; return 1; }
+        kscreen-doctor "output.$s.addCustomMode.$ANCHO.$ALTO.${HZ}000.reduced" >/dev/null 2>&1
+        kscreen-doctor "output.$s.mode.${ANCHO}x${ALTO}@$HZ" || { echo "No pude poner el modo en $s."; return 1; }
+    fi
+    echo "Puesta ${ANCHO}x${ALTO}@$HZ en $s."
+}
+
+volver() {
+    if [ "$sesion" = x11 ]; then
+        s=$(salida_x11); [ -n "$s" ] && xrandr --output "$s" --auto
+    else
+        s=$(salida_wayland); [ -n "$s" ] && kscreen-doctor "output.$s.mode.1920x1080@60" >/dev/null 2>&1
+    fi
+}
+
+probar() {
+    poner || return $?
+    printf "¿Se ve bien? Escribi s y Enter para dejarla (15 s, si no vuelve sola): "
+    if read -r -t 15 r && [ "$r" = s ]; then echo "Listo."; return 0; fi
+    echo; echo "Volviendo a la resolucion anterior."; volver; return 1
+}
+
+case "${1:-estado}" in
+    probar) probar ;;
+    aplicar) poner ;;
+    activar)
+        probar || exit 1
+        mkdir -p "$(dirname "$auto")"
+        printf '[Desktop Entry]\nType=Application\nName=Pantalla de V-OS\nExec=sh -c "sleep 6; /usr/bin/vos-pantalla aplicar"\nNoDisplay=true\n' > "$auto"
+        echo "Se va a aplicar en cada inicio de sesion." ;;
+    quitar)
+        [ -e "$auto" ] && unlink "$auto"
+        volver; echo "Resolucion propia desactivada." ;;
+    estado)
+        echo "Sesion: $sesion  |  Modo: ${ANCHO}x${ALTO}@$HZ"
+        if [ "$sesion" = x11 ]; then echo "Metodo: xrandr"; echo "Modo: $(modo_x11)"
+        elif plasma_listo; then echo "Metodo: kscreen-doctor"
+        else echo "Metodo: no disponible en Wayland con Plasma $(version_plasma)"; fi
+        [ -e "$auto" ] && echo "Inicio automatico: si" || echo "Inicio automatico: no" ;;
+    *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

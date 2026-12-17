@@ -1,0 +1,32 @@
+#!/bin/sh
+# Esconde del menu las entradas de /usr/share/vos/ocultar.list.
+# Lo hace con archivos en ~/.local/share/applications (no toca paquetes de nadie)
+# y recuerda lo ya procesado, asi lo que el usuario vuelva a mostrar queda visible.
+lista=/usr/share/vos/ocultar.list
+destino="$HOME/.local/share/applications"
+estado="$HOME/.config/vos-menu-procesado"
+[ -r "$lista" ] || exit 0
+mkdir -p "$destino" "$HOME/.config"
+touch "$estado"
+cambio=0
+for sistema in /usr/share/applications/*.desktop; do
+    [ -f "$sistema" ] || continue
+    id=$(basename "$sistema" .desktop)
+    grep -qxF "$id" "$estado" && continue
+    coincide=0
+    while IFS= read -r patron; do
+        case "$patron" in ''|'#'*) continue ;; esac
+        # shellcheck disable=SC2254
+        case "$id" in $patron) coincide=1; break ;; esac
+    done < "$lista"
+    [ "$coincide" -eq 1 ] || continue
+    echo "$id" >> "$estado"
+    # Si el usuario ya tiene su propia version, se respeta.
+    [ -e "$destino/$id.desktop" ] && continue
+    printf '[Desktop Entry]\nType=Application\nName=%s\nExec=/bin/true\nNoDisplay=true\n' "$id" > "$destino/$id.desktop"
+    cambio=1
+done
+if [ "$cambio" -eq 1 ] && command -v kbuildsycoca6 >/dev/null 2>&1; then
+    kbuildsycoca6 >/dev/null 2>&1
+fi
+exit 0
