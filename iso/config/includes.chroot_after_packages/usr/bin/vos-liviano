@@ -1,0 +1,32 @@
+#!/bin/sh
+# Modo liviano: sin desenfoque ni animaciones cuando el equipo no tiene aceleracion de video
+# (modo live, o placa NVIDIA sin su driver todavia). Cuando el driver ya funciona, lo deshace solo.
+# Respeta lo que elegiste en Ajustes: si pusiste "sin movimiento" o apagaste el desenfoque, no toca nada.
+marca="$HOME/.config/vos-liviano-aplicado"
+mkdir -p "$HOME/.config"
+ajustes="$HOME/.config/vos/ajustes.conf"
+kw() { kwriteconfig6 --file "$1" --group "$2" --key "$3" "$4"; }
+recargar() { dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure; }
+
+placa_sin_driver() {
+    [ -e /proc/driver/nvidia/version ] && return 1
+    lspci 2>/dev/null | grep -iE 'vga|3d controller' | grep -qi nvidia
+}
+modo_liviano() {
+    [ -e /run/live/medium ] && return 0
+    grep -qw boot=live /proc/cmdline 2>/dev/null && return 0
+    placa_sin_driver
+}
+
+if modo_liviano; then
+    [ -e "$marca" ] && exit 0
+    grep -qE '^(movimiento=1|desenfoque=0)$' "$ajustes" 2>/dev/null && exit 0
+    kw kwinrc Plugins blurEnabled false
+    kw kdeglobals KDE AnimationDurationFactor 0
+    : >"$marca"; recargar
+elif [ -e "$marca" ]; then
+    kw kwinrc Plugins blurEnabled true
+    kw kdeglobals KDE AnimationDurationFactor 1
+    unlink "$marca"; recargar
+fi
+exit 0

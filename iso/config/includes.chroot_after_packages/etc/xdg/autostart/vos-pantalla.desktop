@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Pantalla de V-OS
+Exec=/usr/bin/vos-pantalla inicio
+OnlyShowIn=KDE;
+NoDisplay=true

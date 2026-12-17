@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Primeros pasos
+Comment=Que esta preparando V-OS
+Exec=/usr/bin/vos-bienvenida
+Icon=help-about
+StartupWMClass=vos-bienvenida
+Categories=System;

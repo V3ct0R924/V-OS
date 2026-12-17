@@ -1,0 +1,35 @@
+#!/bin/sh
+# Agrega al instalador el paso de V-OS (shellprocess@vos). Si no se puede, avisa y sigue:
+# el sistema se instala igual, solo sin copiar los ajustes de pantalla del live.
+ajustes=/etc/calamares/settings.conf
+[ -f "$ajustes" ] || { echo "AVISO: no hay $ajustes; instalador sin el paso de V-OS"; exit 0; }
+python3 -I - "$ajustes" <<'PY' || echo "AVISO: no pude editar $0; instalador sin el paso de V-OS"
+import re, sys
+p = sys.argv[1]
+t = open(p, encoding="utf-8").read()
+if "shellprocess@vos" in t:
+    sys.exit(0)
+m = re.search(r"^([ \t]*)-[ \t]+unpackfs[ \t]*$", t, re.M)
+if not m:
+    print("AVISO: no encontre unpackfs en la secuencia"); sys.exit(1)
+t = t[:m.end()] + "\n" + m.group(1) + "- shellprocess@vos" + t[m.end():]
+bloque = ("- id: vos\n  module: shellprocess\n  config: shellprocess_vos.conf\n")
+mi = re.search(r"^instances:[ \t]*(\[\])?[ \t]*$", t, re.M)
+if mi and mi.group(1):
+    t = t[:mi.start()] + "instances:\n" + bloque + t[mi.end():]
+elif mi:
+    t = t[:mi.end()] + "\n" + bloque.rstrip("\n") + t[mi.end():]
+else:
+    if not t.endswith("\n"): t += "\n"
+    t += "\ninstances:\n" + bloque
+try:
+    import yaml
+    d = yaml.safe_load(t)
+    assert any("shellprocess@vos" in (x.get("exec") or []) for x in d["sequence"] if isinstance(x, dict))
+    assert any(i.get("id") == "vos" for i in d["instances"])
+except ImportError:
+    pass
+open(p, "w", encoding="utf-8").write(t)
+print("Calamares: agregado shellprocess@vos")
+PY
+exit 0

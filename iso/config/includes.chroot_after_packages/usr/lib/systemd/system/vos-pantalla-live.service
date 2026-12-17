@@ -1,0 +1,12 @@
+[Unit]
+Description=V-OS: sesion X11 para la resolucion propia (parametro vos.pantalla)
+ConditionKernelCommandLine=vos.pantalla
+After=live-config.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/vos-pantalla-sistema on
+
+[Install]
+WantedBy=multi-user.target

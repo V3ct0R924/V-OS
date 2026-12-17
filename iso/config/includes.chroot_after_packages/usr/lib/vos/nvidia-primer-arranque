@@ -1,0 +1,18 @@
+#!/bin/sh
+# Lo llama vos-nvidia-auto.service. Instala el driver NVIDIA en el primer arranque con internet.
+# Termina bien (0) cuando ya no hay nada mas que intentar; mal (1) para que systemd reintente.
+dir=${VOS_ESTADO:-/var/lib/v-os}
+mkdir -p "$dir"
+n=$(cat "$dir/nvidia-intentos" 2>/dev/null || echo 0)
+n=$((n + 1))
+echo "$n" >"$dir/nvidia-intentos"
+"${VOS_NVIDIA:-/usr/bin/vos-nvidia}" --auto
+estado=$(cat "$dir/nvidia-estado" 2>/dev/null)
+case "$estado" in
+    listo|reiniciar|sin-placa|secureboot) : >"$dir/nvidia-hecho"; exit 0 ;;
+esac
+if [ "$n" -ge 3 ]; then
+    echo "vos: tres intentos sin exito; queda para hacerlo a mano con vos-nvidia"
+    : >"$dir/nvidia-hecho"; exit 0
+fi
+exit 1

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Primeros pasos de V-OS
+Exec=/usr/bin/vos-bienvenida --inicio
+OnlyShowIn=KDE;
+NoDisplay=true

@@ -1,0 +1,17 @@
+[Unit]
+Description=V-OS: Instalar el driver de NVIDIA (primer arranque)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/v-os/nvidia-hecho
+ConditionKernelCommandLine=!boot=live
+ConditionPathExists=!/run/live/medium
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/vos/nvidia-primer-arranque
+Restart=on-failure
+RestartSec=3min
+TimeoutStartSec=1h
+
+[Install]
+WantedBy=multi-user.target

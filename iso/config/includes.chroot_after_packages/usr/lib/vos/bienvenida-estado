@@ -1,0 +1,24 @@
+#!/bin/sh
+# Estado de lo que V-OS prepara solo, en lineas clave=valor (lo lee la ventana de bienvenida).
+d=${VOS_ESTADO:-/var/lib/v-os}
+if nmcli -t -f STATE general 2>/dev/null | grep -q '^connected'; then echo red=ok
+elif ip route 2>/dev/null | grep -q '^default'; then echo red=ok
+else echo red=no; fi
+
+n=$(cat "$d/nvidia-estado" 2>/dev/null)
+if [ -z "$n" ]; then
+    if lspci 2>/dev/null | grep -iE 'vga|3d controller' | grep -qi nvidia; then n=pendiente; else n=sin-placa; fi
+fi
+# Si el driver ya esta cargado, esta listo aunque no haya quedado anotado.
+[ -e /proc/driver/nvidia/version ] && n=listo
+echo "nvidia=$n"
+
+if [ -e "$d/programas-listos" ]; then echo programas=listos
+elif systemctl is-active --quiet vos-programas.service 2>/dev/null; then echo programas=instalando
+else echo programas=pendiente; fi
+
+if [ -e "$HOME/.config/vos-rust-actualizado" ]; then echo rust=listo
+elif pgrep -x rustup >/dev/null 2>&1; then echo rust=instalando
+else echo rust=pendiente; fi
+
+[ -e /etc/v-os/pantalla-activa ] && echo pantalla=si || echo pantalla=no

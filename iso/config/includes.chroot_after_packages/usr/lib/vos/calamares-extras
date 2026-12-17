@@ -1,0 +1,15 @@
+#!/bin/sh
+# Lo llama Calamares con la carpeta del sistema recien instalado.
+# Copia al nuevo sistema los ajustes de pantalla hechos en el live. Nunca hace fallar la instalacion.
+R=${1:-}
+[ -n "$R" ] && [ -d "$R/etc" ] || { echo "vos: sin destino"; exit 0; }
+if [ -e /etc/v-os/pantalla-activa ]; then
+    mkdir -p "$R/etc/v-os" "$R/etc/sddm.conf.d"
+    : >"$R/etc/v-os/pantalla-activa"
+    [ -f /etc/v-os/pantalla.conf ] && cp /etc/v-os/pantalla.conf "$R/etc/v-os/pantalla.conf"
+    printf '[Autologin]\nSession=plasmax11.desktop\n' >"$R/etc/sddm.conf.d/zz-vos-x11.conf"
+    mkdir -p "$R/var/lib/sddm"
+    printf '[Last]\nSession=/usr/share/xsessions/plasmax11.desktop\n' >"$R/var/lib/sddm/state.conf"
+    echo "vos: resolucion propia copiada al sistema instalado"
+fi
+exit 0

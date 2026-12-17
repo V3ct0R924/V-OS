@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Modo liviano de V-OS
+Exec=/usr/bin/vos-liviano
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

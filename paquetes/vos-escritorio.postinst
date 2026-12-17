@@ -15,6 +15,13 @@ case "$1" in
             plymouth-set-default-theme vos
         fi
         update-initramfs -u
+        # Servicios del primer arranque: se activan una sola vez (si luego apagas uno, queda apagado).
+        marcas=/var/lib/v-os/habilitado
+        mkdir -p "$marcas"
+        for u in vos-nvidia-auto.service vos-pantalla-live.service; do
+            [ -e "$marcas/$u" ] && continue
+            if systemctl enable "$u"; then : >"$marcas/$u"; fi
+        done
         ;;
     # Una actualizacion de Debian repone su nombre: se vuelve a poner.
     triggered) nombre ;;

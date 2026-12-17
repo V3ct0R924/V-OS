@@ -1,0 +1,12 @@
+#!/bin/bash
+# Ventana de "primeros pasos". Con --inicio solo se abre la primera vez de cada usuario
+# y nunca en modo live; sin opciones se abre siempre.
+if [ "${1:-}" = --inicio ]; then
+    [ -e /run/live/medium ] && exit 0
+    grep -qw boot=live /proc/cmdline 2>/dev/null && exit 0
+    marca="$HOME/.config/vos-bienvenida-hecha"
+    [ -e "$marca" ] && exit 0
+    mkdir -p "$HOME/.config" && : >"$marca"
+    sleep 5
+fi
+exec -a vos-bienvenida qml6 /usr/share/vos/apps/bienvenida.qml

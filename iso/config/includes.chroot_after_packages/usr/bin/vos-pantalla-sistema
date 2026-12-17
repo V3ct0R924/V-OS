@@ -1,0 +1,26 @@
+#!/bin/sh
+# Deja la resolucion propia como ajuste del sistema (lo llama vos-pantalla; necesita root).
+#   vos-pantalla-sistema on    marca activa la resolucion y fija la sesion X11 en el inicio
+#   vos-pantalla-sistema off   lo deshace
+# VOS_RAIZ (solo para pruebas) antepone una carpeta a todas las rutas.
+R=${VOS_RAIZ:-}
+[ "$(id -u)" -eq 0 ] || [ -n "$R" ] || { echo "Hace falta root (usa sudo)."; exit 1; }
+marca=$R/etc/v-os/pantalla-activa
+sddm=$R/etc/sddm.conf.d/zz-vos-x11.conf
+estado=$R/var/lib/sddm/state.conf
+case "${1:-}" in
+    on)
+        mkdir -p "$(dirname "$marca")" "$(dirname "$sddm")"
+        : >"$marca"
+        printf '[Autologin]\nSession=plasmax11.desktop\n' >"$sddm"
+        # La ultima sesion elegida en el inicio de sesion: X11.
+        if [ -d "$(dirname "$estado")" ]; then
+            printf '[Last]\nSession=/usr/share/xsessions/plasmax11.desktop\n' >"$estado"
+        fi
+        echo "Resolucion propia activada para todo el sistema (sesion X11)." ;;
+    off)
+        [ -e "$marca" ] && unlink "$marca"
+        [ -e "$sddm" ] && unlink "$sddm"
+        echo "Resolucion propia desactivada para todo el sistema." ;;
+    *) echo "Uso: vos-pantalla-sistema on|off"; exit 1 ;;
+esac

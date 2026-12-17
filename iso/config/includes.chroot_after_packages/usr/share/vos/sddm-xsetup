@@ -1,0 +1,7 @@
+#!/bin/sh
+# Se ejecuta en el inicio de sesion (SDDM con X11) antes de mostrar la pantalla.
+[ -x /usr/share/sddm/scripts/Xsetup ] && /usr/share/sddm/scripts/Xsetup
+if [ -e /etc/v-os/pantalla-activa ] || grep -qw 'vos.pantalla' /proc/cmdline 2>/dev/null; then
+    XDG_SESSION_TYPE=x11 /usr/bin/vos-pantalla aplicar || true
+fi
+exit 0

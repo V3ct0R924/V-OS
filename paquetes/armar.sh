@@ -67,6 +67,7 @@ mover vos-modulos etc/apt/apt.conf.d/90vos-validator
 for c in kdeglobals konsolerc kscreenlockerrc kwinrc plasma-welcomerc plasmarc; do
     mover vos-escritorio "etc/xdg/$c" "usr/share/vos/xdg/$c"
 done
+mover vos-escritorio etc/v-os/pantalla.conf
 # Las actualizaciones automaticas las configura el paquete "vos".
 # /etc/v-os: copias que dejaban versiones anteriores; ya van en los otros paquetes.
 rm "$resto/etc/apt/apt.conf.d/20auto-upgrades"
@@ -121,6 +122,8 @@ FIN
     find "$dir" -type d -exec chmod 755 {} +
     find "$dir" -type f -exec chmod 644 {} +
     [ -d "$dir/usr/bin" ] && chmod 755 "$dir"/usr/bin/*
+    [ -d "$dir/usr/lib/vos" ] && chmod 755 "$dir"/usr/lib/vos/*
+    [ -f "$dir/usr/share/vos/sddm-xsetup" ] && chmod 755 "$dir/usr/share/vos/sddm-xsetup"
     for guion in preinst postinst prerm postrm; do
         [ -f "$dir/DEBIAN/$guion" ] && chmod 755 "$dir/DEBIAN/$guion"
     done
