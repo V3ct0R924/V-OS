@@ -1,0 +1,46 @@
+#!/bin/sh
+# Estado para el Centro de juegos, en lineas clave=valor.
+#   sh juegos-estado            todo (hardware, perfil, comprobaciones y juegos)
+# Reusa tareas-estado para CPU, memoria y GPU.
+/usr/lib/vos/tareas-estado | grep -v '^proc='
+
+echo "perfil=$(powerprofilesctl get 2>/dev/null || echo ?)"
+echo "gobernador=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo ?)"
+awk -F: '/^cpu MHz/{s+=$2; n++} END{if(n) printf "mhz=%d\n", s/n}' /proc/cpuinfo
+awk -F: '/^model name/{sub(/^ +/,"",$2); print "cpumodelo=" $2; exit}' /proc/cpuinfo
+echo "nucleos=$(nproc)"
+echo "juego=$(/usr/bin/vos-juego estado 2>/dev/null | sed 's/^juego=//')"
+echo "sesion=${XDG_SESSION_TYPE:-?}"
+echo "kernel=$(uname -r)"
+if [ -r /proc/driver/nvidia/version ]; then
+    echo "nvidia=$(awk '/NVRM version/{for(i=1;i<=NF;i++) if($i ~ /^[0-9]+\.[0-9]+/){print $i; exit}}' /proc/driver/nvidia/version)"
+fi
+lspci 2>/dev/null | grep -iE 'vga|3d controller' | head -1 | sed 's/^[^:]*: *//; s/.*: //' | sed 's/^/gpumodelo=/'
+
+# Comprobaciones (1 = bien, 0 = falta)
+# shellcheck disable=SC2016
+chk() { if eval "$2"; then echo "ok_$1=1"; else echo "ok_$1=0"; fi; }
+chk gamemode 'command -v gamemoderun >/dev/null 2>&1'
+chk mangohud 'command -v mangohud >/dev/null 2>&1'
+chk steam 'flatpak list --app --columns=application 2>/dev/null | grep -qx com.valvesoftware.Steam || command -v steam >/dev/null 2>&1'
+chk protonup 'flatpak list --app --columns=application 2>/dev/null | grep -qx net.davidotek.pupgg'
+chk zram 'grep -q zram /proc/swaps'
+chk mapcount '[ "$(cat /proc/sys/vm/max_map_count 2>/dev/null)" -ge 1048576 ] 2>/dev/null'
+chk perfiles 'command -v powerprofilesctl >/dev/null 2>&1'
+chk x11 '[ "${XDG_SESSION_TYPE:-}" = x11 ]'
+chk driver '[ -r /proc/driver/nvidia/version ]'
+raiz=$(findmnt -no SOURCE / 2>/dev/null | sed 's#/dev/##; s#[0-9]*$##; s#p$##')
+echo "disco=$raiz $(cat "/sys/block/$raiz/queue/scheduler" 2>/dev/null | sed 's/.*\[\(.*\)\].*/\1/')"
+
+# Biblioteca de Steam (Flatpak o instalacion nativa)
+for d in "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps" "$HOME/.local/share/Steam/steamapps" "$HOME/.steam/steam/steamapps"; do
+    [ -d "$d" ] || continue
+    for f in "$d"/appmanifest_*.acf; do
+        [ -f "$f" ] || continue
+        id=$(sed -n 's/.*"appid"[[:space:]]*"\([0-9]*\)".*/\1/p' "$f" | head -1)
+        nombre=$(sed -n 's/.*"name"[[:space:]]*"\(.*\)".*/\1/p' "$f" | head -1)
+        bytes=$(sed -n 's/.*"SizeOnDisk"[[:space:]]*"\([0-9]*\)".*/\1/p' "$f" | head -1)
+        case "$nombre" in Proton*|"Steam Linux Runtime"*|"Steamworks Common"*) continue ;; esac
+        [ -n "$id" ] && echo "steamjuego=$id|$nombre|$(( ${bytes:-0} / 1048576 ))"
+    done
+done | sort -t'|' -k2 -u

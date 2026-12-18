@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Centro de juegos
+Comment=Rendimiento, perfiles, biblioteca y diagnostico para jugar
+Exec=/usr/bin/vos-juegos
+Icon=applications-games
+StartupWMClass=vos-juegos
+Categories=Game;System;

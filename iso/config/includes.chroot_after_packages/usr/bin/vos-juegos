@@ -1,0 +1,3 @@
+#!/bin/bash
+# Centro de juegos de V-OS.
+exec -a vos-juegos qml6 /usr/share/vos/apps/juegos.qml "$@"

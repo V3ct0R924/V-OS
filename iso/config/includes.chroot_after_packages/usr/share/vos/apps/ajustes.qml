@@ -351,6 +351,8 @@ Window {
                 Fila { width: parent.width; titulo: "Modo juego"; detalle: "apaga el compositor (solo en X11) y sube el procesador a rendimiento máximo."
                     Interruptor { activo: ventana.modoJuego; onCambiado: (v) => { ventana.modoJuego = v
                         ventana.sh("/usr/bin/vos-juego " + (v ? "on" : "off") + " #juego" + Date.now()) } } }
+                Fila { width: parent.width; titulo: "Centro de juegos"; detalle: "rendimiento, perfiles, biblioteca, overlay y diagnóstico."
+                    Pastilla { texto: "abrir"; onPulsado: ventana.sh("/usr/bin/vos-juegos #cj" + Date.now()) } }
                 Fila { width: parent.width; titulo: "Steam"; detalle: "se instala solo con internet. con proton para juegos de windows."
                     Pastilla { texto: "abrir"; onPulsado: ventana.sh("flatpak run com.valvesoftware.Steam #s" + Date.now()) } }
                 Fila { width: parent.width; titulo: "Proton-GE"; detalle: "versiones de proton con más arreglos. se instalan desde protonup-qt."
