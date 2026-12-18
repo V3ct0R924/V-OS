@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Reportar un problema
+Comment=Junta la información del equipo para encontrar errores
+Exec=konsole -e /usr/bin/vos-reportar
+Icon=dialog-warning
+Categories=System;

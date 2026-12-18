@@ -29,6 +29,9 @@ if command -v nvidia-smi >/dev/null 2>&1; then
         head -1 | awk -F', *' '{printf "gpu=%s\ngputemp=%s\nvramusada=%s\nvramtotal=%s\n", $1,$2,$3,$4}'
 fi
 
+# Con VOS_SIN_PROCESOS=1 se omite la lista (la usa el centro de juegos, que sondea seguido).
+[ -n "${VOS_SIN_PROCESOS:-}" ] && exit 0
+
 # Procesos: los 12 que mas CPU usan ahora (segunda lectura de top; la primera es el promedio desde el arranque).
 # Los hilos del kernel (sin memoria propia) no se muestran.
 yo=$(id -un)

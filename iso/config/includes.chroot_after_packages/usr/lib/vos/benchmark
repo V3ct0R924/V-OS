@@ -1,0 +1,18 @@
+#!/bin/sh
+# Benchmark corto de CPU para comparar perfiles de energia. Salida: clave=valor.
+#   benchmark            corre la prueba (unos 8 segundos) y la agrega a ~/.config/vos/benchmarks.csv
+# Mide SHA-256 con openssl: un hilo y todos los hilos. No es un juego, pero sirve para comparar perfiles.
+command -v openssl >/dev/null 2>&1 || { echo "error=falta openssl"; exit 1; }
+n=$(nproc)
+mb() { awk '/^sha256/{v=$NF; sub(/k$/,"",v); printf "%d", v/1024}'; }
+uno=$(openssl speed -elapsed -seconds 3 -evp sha256 2>/dev/null | mb)
+todos=$(openssl speed -elapsed -seconds 3 -multi "$n" -evp sha256 2>/dev/null | mb)
+perfil=$(powerprofilesctl get 2>/dev/null || echo desconocido)
+d="$HOME/.config/vos"; mkdir -p "$d"
+f="$d/benchmarks.csv"
+[ -s "$f" ] || echo "fecha,perfil,hilos,un_hilo_mb_s,todos_mb_s" >"$f"
+echo "$(date '+%Y-%m-%d %H:%M'),$perfil,$n,${uno:-0},${todos:-0}" >>"$f"
+echo "perfil=$perfil"
+echo "uno=${uno:-0}"
+echo "todos=${todos:-0}"
+echo "hilos=$n"

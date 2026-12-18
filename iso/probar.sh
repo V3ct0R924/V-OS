@@ -46,6 +46,31 @@ for minuto in 4 5 6 7; do
     captura "0$minuto-despues"
 done
 
+# Abre cada aplicacion propia con Alt+F2 y saca una captura (para ver si se rompe algo sin probar a mano).
+escribir() { # texto
+    local i c
+    for ((i = 0; i < ${#1}; i++)); do
+        c="${1:i:1}"
+        case "$c" in
+            -) c=minus ;;
+            " ") c=spc ;;
+        esac
+        orden "sendkey $c"
+        sleep 0.15
+    done
+}
+for app in vos-ajustes-app vos-archivos vos-juegos vos-tareas vos-bienvenida; do
+    orden "sendkey alt-f2"
+    sleep 3
+    escribir "$app"
+    sleep 1
+    orden "sendkey ret"
+    sleep 14
+    captura "app-$app"
+    orden "sendkey alt-f4"
+    sleep 3
+done
+
 {
     echo "KVM: ${kvm[*]:-no (emulacion lenta, el arranque puede tardar mas que en una PC)}"
     for f in "$salida"/*.png; do

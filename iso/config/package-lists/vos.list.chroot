@@ -20,6 +20,7 @@ git
 build-essential
 fonts-jetbrains-mono
 amd64-microcode
+intel-microcode
 sudo
 mokutil
 unattended-upgrades

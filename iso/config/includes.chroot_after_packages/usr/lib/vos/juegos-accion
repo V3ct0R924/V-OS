@@ -1,0 +1,41 @@
+#!/bin/sh
+# Acciones del Centro de juegos (todas sobre los archivos del usuario, salvo "governor" que pide permiso).
+#   juegos-accion renice N | baloo on|off | autoinicio on|off | overlay "linea;linea" |
+#                 perfiles JSON | manuales JSON | intervalo N | governor NOMBRE | informe
+cfg="$HOME/.config/vos"
+case "${1:-}" in
+    renice)
+        n="${2:-}"; case "$n" in ''|*[!0-9]*) exit 1 ;; esac
+        f="$HOME/.config/gamemode.ini"; mkdir -p "$HOME/.config"
+        if grep -q '^renice' "$f" 2>/dev/null; then sed -i "s/^renice.*/renice=$n/" "$f"
+        elif grep -q '^\[general\]' "$f" 2>/dev/null; then sed -i "/^\[general\]/a renice=$n" "$f"
+        else printf '[general]\nrenice=%s\n' "$n" >>"$f"; fi ;;
+    baloo)
+        [ "${2:-}" = on ] && balooctl6 resume || balooctl6 suspend ;;
+    autoinicio)
+        f="$HOME/.config/autostart/vos-juegos.desktop"
+        if [ "${2:-}" = on ]; then
+            mkdir -p "$HOME/.config/autostart"
+            printf '[Desktop Entry]\nType=Application\nName=Centro de juegos\nExec=/usr/bin/vos-juegos\nX-KDE-autostart-after=panel\n' >"$f"
+        else [ -f "$f" ] && unlink "$f"; fi ;;
+    overlay)
+        mkdir -p "$HOME/.config/MangoHud"
+        printf '%s' "${2:-}" | tr ';' '\n' >"$HOME/.config/MangoHud/MangoHud.conf" ;;
+    perfiles) mkdir -p "$cfg"; printf '%s' "${2:-[]}" >"$cfg/juegos-perfiles.json" ;;
+    manuales) mkdir -p "$cfg"; printf '%s' "${2:-[]}" >"$cfg/juegos-manuales.json" ;;
+    intervalo)
+        case "${2:-}" in ''|*[!0-9]*) exit 1 ;; esac
+        mkdir -p "$cfg"; printf '%s\n' "$2" >"$cfg/juegos-intervalo" ;;
+    governor)
+        g="${2:-}"; case "$g" in ''|*[!a-z_]*) exit 1 ;; esac
+        if [ "$(id -u)" = 0 ]; then
+            for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo "$g" >"$f"; done
+        else
+            pkexec /usr/lib/vos/juegos-accion governor "$g"
+        fi ;;
+    informe)
+        out="$HOME/vos-informe-juegos.txt"
+        /usr/lib/vos/juegos-estado informe >"$out" 2>&1
+        echo "$out" ;;
+    *) echo "Uso: juegos-accion renice|baloo|autoinicio|overlay|perfiles|manuales|intervalo|governor|informe"; exit 1 ;;
+esac

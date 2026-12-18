@@ -1,0 +1,13 @@
+#!/bin/sh
+# Boton "reportar un problema": junta toda la informacion en un archivo en tu carpeta personal.
+archivo="$HOME/vos-reporte-$(date +%Y%m%d-%H%M).txt"
+/usr/bin/vos-diagnostico "$archivo" >/dev/null 2>&1
+echo
+echo "  Listo. El reporte quedó en:"
+echo "  $archivo"
+echo
+echo "  Pasámelo (adjuntalo en el chat) y busco qué falló."
+echo "  No incluye contraseñas ni archivos tuyos; las direcciones MAC se ocultan."
+echo
+printf '  Enter para cerrar... '
+read -r _

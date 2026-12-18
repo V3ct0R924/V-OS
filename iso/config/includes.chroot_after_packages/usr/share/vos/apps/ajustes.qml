@@ -378,6 +378,8 @@ Window {
                 }
                 Fila { width: parent.width; titulo: "Estado de salud"; detalle: "chequeos de integridad, validación y diagnóstico."
                     Pastilla { texto: "ver"; onPulsado: ventana.sh("konsole -e vos-diagnostico") } }
+                Fila { width: parent.width; titulo: "Reportar un problema"; detalle: "arma un archivo con logs y estado para encontrar qué falló."
+                    Pastilla { texto: "generar"; onPulsado: ventana.sh("konsole -e /usr/bin/vos-reportar #r" + Date.now()) } }
             }
         }
     }

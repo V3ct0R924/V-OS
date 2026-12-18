@@ -1,9 +1,69 @@
 #!/bin/sh
 # Estado para el Centro de juegos, en lineas clave=valor.
-#   sh juegos-estado            todo (hardware, perfil, comprobaciones y juegos)
-# Reusa tareas-estado para CPU, memoria y GPU.
-/usr/lib/vos/tareas-estado | grep -v '^proc='
+#   juegos-estado           estado en vivo (se sondea cada pocos segundos)
+#   juegos-estado lento     datos que casi no cambian (hardware, drivers, discos)
+#   juegos-estado informe   texto para el informe de diagnostico
+if [ "${1:-}" = lento ]; then
+    echo "mhzmax=$(( $(cat /sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq 2>/dev/null || echo 0) / 1000 ))"
+    echo "ramtipo=$(command -v dmidecode >/dev/null 2>&1 && dmidecode -t memory 2>/dev/null | awk '/^\tType: /{print $2; exit}')"
+    lsblk -dno NAME,SIZE,ROTA,MODEL 2>/dev/null | grep -v '^zram\|^loop\|^sr' | while read -r n tam rota modelo; do
+        [ "$rota" = 1 ] && tipo=hdd || tipo=ssd
+        echo "disco=$n|$tam|$modelo|$tipo"
+    done
+    if command -v glxinfo >/dev/null 2>&1; then
+        echo "opengl=$(glxinfo 2>/dev/null | sed -n 's/^OpenGL version string: *//p' | head -1)"
+    fi
+    if command -v vulkaninfo >/dev/null 2>&1; then
+        echo "vulkan=$(vulkaninfo --summary 2>/dev/null | sed -n 's/^ *apiVersion *= *//p' | head -1)"
+    fi
+    if command -v nvidia-smi >/dev/null 2>&1; then
+        echo "cuda=$(nvidia-smi 2>/dev/null | sed -n 's/.*CUDA Version: *\([0-9.]*\).*/\1/p' | head -1)"
+    fi
+    echo "modeset=$(cat /sys/module/nvidia_drm/parameters/modeset 2>/dev/null || echo ?)"
+    exit 0
+fi
+if [ "${1:-}" = informe ]; then
+    echo "V-OS: informe del centro de juegos ($(date '+%Y-%m-%d %H:%M'))"
+    echo
+    "$0" | grep -v '^steamjuego=\|^perfilesjson=\|^manualesjson='
+    "$0" lento
+    echo
+    echo "--- sysctl ---"
+    sysctl vm.swappiness vm.max_map_count kernel.split_lock_mitigate 2>/dev/null
+    echo "--- zram ---"
+    cat /proc/swaps 2>/dev/null
+    exit 0
+fi
 
+# Estado en vivo: sin la lista de procesos para que sea rapido.
+VOS_SIN_PROCESOS=1 /usr/lib/vos/tareas-estado
+
+echo "vcore=$(dpkg-query -W -f='${Version}' vector-core 2>/dev/null)"
+if command -v nvidia-smi >/dev/null 2>&1; then
+    nvidia-smi --query-gpu=clocks.gr,power.draw,power.limit --format=csv,noheader,nounits 2>/dev/null |
+        head -1 | awk -F', *' '{printf "gpumhz=%d\ngpuw=%d\ngpulimite=%d\n", $1,$2,$3}'
+fi
+echo "intervalo=$(cat "$HOME/.config/vos/juegos-intervalo" 2>/dev/null)"
+echo "hilos=$(nproc --all 2>/dev/null)"
+echo "swappiness=$(cat /proc/sys/vm/swappiness 2>/dev/null)"
+echo "mapcount=$(cat /proc/sys/vm/max_map_count 2>/dev/null)"
+echo "splitlock=$(cat /proc/sys/kernel/split_lock_mitigate 2>/dev/null)"
+echo "thp=$(sed 's/.*\[\(.*\)\].*/\1/' /sys/kernel/mm/transparent_hugepage/enabled 2>/dev/null)"
+echo "gamemoded=$(systemctl --user is-active gamemoded 2>/dev/null | head -1)"
+echo "baloo=$(balooctl6 status 2>/dev/null | head -1 | sed 's/.*: //' || true)"
+echo "renice=$(sed -n 's/^renice *= *\(-\?[0-9]*\).*/\1/p' "$HOME/.config/gamemode.ini" 2>/dev/null | head -1)"
+echo "gobernadores=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors 2>/dev/null)"
+[ -f "$HOME/.config/autostart/vos-juegos.desktop" ] && echo "autoinicio=1" || echo "autoinicio=0"
+echo "mango=$(cat "$HOME/.config/MangoHud/MangoHud.conf" 2>/dev/null | tr '\n' ';')"
+echo "perfilesjson=$(cat "$HOME/.config/vos/juegos-perfiles.json" 2>/dev/null | tr -d '\n')"
+echo "manualesjson=$(cat "$HOME/.config/vos/juegos-manuales.json" 2>/dev/null | tr -d '\n')"
+# Juego de Steam en ejecucion: el proceso "reaper ... SteamLaunch AppId=N" vive mientras corre.
+pid=$(pgrep -f 'SteamLaunch AppId=' 2>/dev/null | head -1)
+if [ -n "$pid" ]; then
+    aid=$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | sed -n 's/.*SteamLaunch AppId=\([0-9]*\).*/\1/p')
+    seg=$(ps -o etimes= -p "$pid" 2>/dev/null | tr -d ' ')
+    [ -n "$aid" ] && echo "jugando=$aid|${seg:-0}"
+fi
 echo "perfil=$(powerprofilesctl get 2>/dev/null || echo ?)"
 echo "gobernador=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo ?)"
 awk -F: '/^cpu MHz/{s+=$2; n++} END{if(n) printf "mhz=%d\n", s/n}' /proc/cpuinfo

@@ -27,6 +27,14 @@ seccion() {
     seccion "Servicio" systemctl status vector-core --no-pager
     seccion "Servicios con fallos" systemctl --failed --no-pager
     seccion "Estilo del escritorio" cat "$HOME/vos-estilo.log"
+    seccion "Paquetes de V-OS" dpkg-query -W -f '${Package} ${Version}\n' vos vos-escritorio vos-modulos vector-core
+    seccion "Estado del driver NVIDIA" sh -c 'cat /var/lib/v-os/nvidia-estado /var/lib/v-os/nvidia-intentos 2>&1; ls /var/lib/v-os/habilitado 2>&1'
+    seccion "Instalacion del driver NVIDIA" sh -c 'journalctl -u vos-nvidia-auto -b --no-pager -n 80'
+    seccion "Pantalla propia" sh -c 'cat /etc/v-os/pantalla.conf /etc/v-os/pantalla-activa 2>&1; xrandr 2>&1'
+    seccion "Programas (Blender, VS Code, Steam)" sh -c 'journalctl -u vos-programas -u vos-gl-nvidia -b --no-pager -n 60'
+    seccion "Centro de juegos" /usr/lib/vos/juegos-estado informe
+    seccion "Pantalla de inicio de sesion" sh -c 'journalctl -u sddm -b --no-pager -n 60'
+    seccion "Errores del nucleo" sh -c 'dmesg --level=err,crit,alert,emerg 2>&1 | tail -80'
     seccion "Errores del arranque" journalctl -b -p warning -n 300 --no-pager
 } | sed -E 's/([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}/[mac]/g' > "$salida"
 
