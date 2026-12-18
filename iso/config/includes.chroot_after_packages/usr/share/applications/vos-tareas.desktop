@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Administrador de tareas
+Comment=Uso del equipo y procesos
+Exec=/usr/bin/vos-tareas
+Icon=utilities-system-monitor
+StartupWMClass=vos-tareas
+Categories=System;Monitor;

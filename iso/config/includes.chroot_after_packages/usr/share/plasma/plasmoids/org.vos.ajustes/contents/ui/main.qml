@@ -15,6 +15,8 @@ PlasmoidItem {
     preferredRepresentation: fullRepresentation
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     property bool desenfoque: true
+    property bool luzNocturna: false
+    property bool modoJuego: false
 
     readonly property var salida: Audio.PreferredDevice.sink
     readonly property real volumen: salida ? salida.volume / Audio.PulseAudio.NormalVolume : 0
@@ -37,12 +39,32 @@ PlasmoidItem {
     P5Support.DataSource {
         id: ejecutar
         engine: "executable"
-        onNewData: (orden) => disconnectSource(orden)
+        onNewData: (orden, datos) => {
+            if (orden.indexOf("#nocturna") >= 0) raiz.luzNocturna = datos["stdout"].trim() === "true"
+            if (orden.indexOf("#juego") >= 0) raiz.modoJuego = datos["stdout"].indexOf("juego=1") >= 0
+            disconnectSource(orden)
+        }
     }
     function abrir(orden) { panel.visible = false; ejecutar.connectSource(orden) }
 
+    function recargarEstados() {
+        ejecutar.connectSource("kreadconfig6 --file kwinrc --group NightColor --key Active --default false #nocturna" + Date.now())
+        ejecutar.connectSource("/usr/bin/vos-juego estado #juego" + Date.now())
+    }
+    function ponerLuzNocturna(activa) {
+        luzNocturna = activa
+        ejecutar.connectSource("kwriteconfig6 --file kwinrc --group NightColor --key Active " + (activa ? "true" : "false") +
+            (activa ? "; kwriteconfig6 --file kwinrc --group NightColor --key Mode Constant; kwriteconfig6 --file kwinrc --group NightColor --key NightTemperature 4000" : "") +
+            "; dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure #n" + Date.now())
+    }
+    function ponerModoJuego(activo) {
+        modoJuego = activo
+        ejecutar.connectSource("/usr/bin/vos-juego " + (activo ? "on" : "off") + " #j" + Date.now())
+    }
+
     function alternar() {
         if (panel.visible) { panel.visible = false; return }
+        recargarEstados()
         var g = Plasmoid.containment.screenGeometry
         panel.x = g.x + g.width - 328 - 16
         panel.y = g.y + 56
@@ -124,7 +146,8 @@ PlasmoidItem {
 
             Column {
                 x: 16; y: 100; spacing: 6
-                Interruptor { texto: "luz nocturna"; activo: true; onCambiado: raiz.abrir("kcmshell6 kcm_nightlight") }
+                Interruptor { texto: "luz nocturna"; activo: raiz.luzNocturna; onCambiado: raiz.ponerLuzNocturna(!raiz.luzNocturna) }
+                Interruptor { texto: "modo juego"; activo: raiz.modoJuego; onCambiado: raiz.ponerModoJuego(!raiz.modoJuego) }
                 Interruptor { texto: "desenfoque"; activo: raiz.desenfoque; onCambiado: raiz.kwinBlur(!raiz.desenfoque) }
                 Interruptor {
                     texto: "no molestar"; activo: raiz.noMolestar
@@ -136,23 +159,36 @@ PlasmoidItem {
                     }
                 }
             }
-            Rectangle { x: 16; y: 196; width: 296; height: 1; color: "#26e0f2fe" }
+            Row {
+                x: 16; y: 100 + 4 * 32 + 4; spacing: 8
+                Repeater {
+                    model: [ { t: "administrador de tareas", c: "/usr/bin/vos-tareas" }, { t: "ajustes", c: "/usr/bin/vos-ajustes-app" } ]
+                    delegate: Rectangle {
+                        required property var modelData
+                        width: modelData.t.length > 9 ? 188 : 100; height: 28; radius: 8
+                        color: bt.containsMouse ? "#1ae0f2fe" : "transparent"; border.width: 1; border.color: "#26e0f2fe"
+                        Text { anchors.centerIn: parent; text: modelData.t; color: "#e0f2fe"; font.family: "Inter"; font.pixelSize: 12; font.weight: Font.Light }
+                        MouseArea { id: bt; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: raiz.abrir(modelData.c) }
+                    }
+                }
+            }
+            Rectangle { x: 16; y: 232 + 32 + 8; width: 296; height: 1; color: "#26e0f2fe" }
 
-            Text { x: 16; y: 212; text: "notificaciones"; color: "#e0f2fe"; font.family: "Inter"; font.pixelSize: 14; font.weight: Font.Light }
+            Text { x: 16; y: 212 + 76; text: "notificaciones"; color: "#e0f2fe"; font.family: "Inter"; font.pixelSize: 14; font.weight: Font.Light }
             Rectangle {
-                x: 112; y: 213; width: 20; height: 18; radius: 9; visible: lista.count > 0
+                x: 112; y: 213 + 76; width: 20; height: 18; radius: 9; visible: lista.count > 0
                 color: "#267dd3fc"; border.color: "#667dd3fc"
                 Text { anchors.centerIn: parent; text: lista.count; color: "#7dd3fc"; font.family: "JetBrains Mono"; font.pixelSize: 10 }
             }
             Text {
-                anchors.right: parent.right; anchors.rightMargin: 16; y: 215; visible: lista.count > 0
+                anchors.right: parent.right; anchors.rightMargin: 16; y: 215 + 76; visible: lista.count > 0
                 text: "limpiar"; color: "#a6e0f2fe"; font.family: "Inter"; font.pixelSize: 11; font.weight: Font.Light
                 MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: avisos.clear(Avisos.Notifications.ClearExpired) }
             }
-            Text { x: 16; y: 248; visible: lista.count === 0; text: "no hay notificaciones"; color: "#a6e0f2fe"; font.family: "Inter"; font.pixelSize: 12; font.weight: Font.Light }
+            Text { x: 16; y: 248 + 76; visible: lista.count === 0; text: "no hay notificaciones"; color: "#a6e0f2fe"; font.family: "Inter"; font.pixelSize: 12; font.weight: Font.Light }
             ListView {
                 id: lista
-                x: 16; y: 244; width: 296; height: parent.height - 244 - 16
+                x: 16; y: 244 + 76; width: 296; height: parent.height - 244 - 76 - 16
                 spacing: 8; clip: true
                 model: avisos
                 delegate: Rectangle {

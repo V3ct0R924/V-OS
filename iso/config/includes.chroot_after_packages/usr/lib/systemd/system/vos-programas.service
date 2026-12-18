@@ -1,15 +1,15 @@
 [Unit]
-Description=V-OS: Instalar programas (Blender, VS Code)
+Description=V-OS: Instalar programas (Blender, VS Code, Steam)
 Wants=network-online.target
 After=network-online.target
-ConditionPathExists=!/var/lib/v-os/programas-listos
+ConditionPathExists=!/var/lib/v-os/programas-listos-2
 ConditionPathExists=!/run/live/medium
 
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/vos-programas instalar
 ExecStartPost=/bin/mkdir -p /var/lib/v-os
-ExecStartPost=/usr/bin/touch /var/lib/v-os/programas-listos
+ExecStartPost=/usr/bin/touch /var/lib/v-os/programas-listos-2
 Restart=on-failure
 RestartSec=5min
 TimeoutStartSec=2h

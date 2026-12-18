@@ -1,0 +1,28 @@
+#!/bin/sh
+# Modo juego: sin compositor y con el procesador a rendimiento maximo, mientras lo tengas encendido.
+#   vos-juego on | off | estado
+# (El compositor solo se puede apagar en la sesion X11.)
+marca="${XDG_RUNTIME_DIR:-/tmp}/vos-juego"
+kwin() { dbus-send --session --type=method_call --dest=org.kde.KWin /Compositor "org.kde.kwin.Compositing.$1"; }
+case "${1:-estado}" in
+    on)
+        [ -e "$marca" ] && exit 0
+        previo=""
+        if command -v powerprofilesctl >/dev/null 2>&1; then
+            previo=$(powerprofilesctl get 2>/dev/null)
+            powerprofilesctl set performance 2>/dev/null || previo=""
+        fi
+        printf '%s\n' "$previo" >"$marca"
+        [ "${XDG_SESSION_TYPE:-}" = x11 ] && kwin suspend
+        echo "Modo juego: encendido" ;;
+    off)
+        [ -e "$marca" ] || { echo "Modo juego: apagado"; exit 0; }
+        previo=$(cat "$marca")
+        [ -n "$previo" ] && powerprofilesctl set "$previo" 2>/dev/null
+        [ "${XDG_SESSION_TYPE:-}" = x11 ] && kwin resume
+        unlink "$marca"
+        echo "Modo juego: apagado" ;;
+    estado)
+        [ -e "$marca" ] && echo "juego=1" || echo "juego=0" ;;
+    *) echo "Uso: vos-juego on|off|estado"; exit 1 ;;
+esac

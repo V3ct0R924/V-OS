@@ -13,7 +13,7 @@ fi
 [ -e /proc/driver/nvidia/version ] && n=listo
 echo "nvidia=$n"
 
-if [ -e "$d/programas-listos" ]; then echo programas=listos
+if [ -e "$d/programas-listos-2" ]; then echo programas=listos
 elif systemctl is-active --quiet vos-programas.service 2>/dev/null; then echo programas=instalando
 else echo programas=pendiente; fi
 

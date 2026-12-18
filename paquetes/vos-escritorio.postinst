@@ -18,7 +18,7 @@ case "$1" in
         # Servicios del primer arranque: se activan una sola vez (si luego apagas uno, queda apagado).
         marcas=/var/lib/v-os/habilitado
         mkdir -p "$marcas"
-        for u in vos-nvidia-auto.service vos-pantalla-live.service; do
+        for u in vos-nvidia-auto.service vos-pantalla-live.service vos-gl-nvidia.service; do
             [ -e "$marcas/$u" ] && continue
             if systemctl enable "$u"; then : >"$marcas/$u"; fi
         done

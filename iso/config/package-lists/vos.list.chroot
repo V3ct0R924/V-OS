@@ -53,3 +53,7 @@ xdg-utils
 x11-xserver-utils
 fonts-inter
 fonts-jetbrains-mono
+gamemode
+mangohud
+systemd-zram-generator
+power-profiles-daemon

@@ -1,0 +1,41 @@
+#!/bin/sh
+# Estado del equipo para el administrador de tareas, en lineas clave=valor.
+# cpu, memoria, temperatura, gpu NVIDIA (si hay) y los procesos que mas CPU usan.
+c="${XDG_RUNTIME_DIR:-/tmp}/vos-tareas-cpu"
+
+# CPU total: diferencia entre dos lecturas de /proc/stat (la anterior queda guardada).
+# shellcheck disable=SC2046
+set -- $(awk '/^cpu /{print $2+$3+$4+$5+$6+$7+$8, $5+$6}' /proc/stat)
+total=$1; ocioso=$2
+if [ -r "$c" ]; then
+    # shellcheck disable=SC2046
+    set -- $(cat "$c")
+    dt=$((total - $1)); di=$((ocioso - $2))
+    [ "$dt" -gt 0 ] && echo "cpu=$(( (100 * (dt - di)) / dt ))" || echo "cpu=0"
+else echo "cpu=0"; fi
+echo "$total $ocioso" >"$c"
+
+# Temperatura de la CPU: el primer sensor conocido.
+for h in /sys/class/hwmon/hwmon*; do
+    case "$(cat "$h/name" 2>/dev/null)" in
+        k10temp|coretemp|zenpower) t=$(cat "$h/temp1_input" 2>/dev/null) && echo "cputemp=$((t / 1000))" && break ;;
+    esac
+done
+
+awk '/^MemTotal/{t=$2} /^MemAvailable/{a=$2} END{printf "ramtotal=%d\nramusada=%d\n", t/1024, (t-a)/1024}' /proc/meminfo
+
+if command -v nvidia-smi >/dev/null 2>&1; then
+    nvidia-smi --query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null |
+        head -1 | awk -F', *' '{printf "gpu=%s\ngputemp=%s\nvramusada=%s\nvramtotal=%s\n", $1,$2,$3,$4}'
+fi
+
+# Procesos: los 12 que mas CPU usan ahora (segunda lectura de top; la primera es el promedio desde el arranque).
+# Los hilos del kernel (sin memoria propia) no se muestran.
+yo=$(id -un)
+top -b -n2 -d 0.5 -w 200 -o %CPU 2>/dev/null | awk '/^ *PID /{n++; next} n==2 && NF>=12 {print $1, $2, $9, $12}' | head -60 |
+while read -r pid usuario cpu nombre; do
+    rss=$(awk '/^VmRSS/{print int($2/1024)}' "/proc/$pid/status" 2>/dev/null)
+    [ -n "$rss" ] || continue
+    [ "$usuario" = "$yo" ] && propio=1 || propio=0
+    echo "proc=$pid|$nombre|$cpu|$rss|$propio"
+done | head -12

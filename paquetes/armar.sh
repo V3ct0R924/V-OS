@@ -68,6 +68,7 @@ for c in kdeglobals konsolerc kscreenlockerrc kwinrc plasma-welcomerc plasmarc; 
     mover vos-escritorio "etc/xdg/$c" "usr/share/vos/xdg/$c"
 done
 mover vos-escritorio etc/v-os/pantalla.conf
+mover vos-escritorio etc/v-os/juegos.conf
 # Las actualizaciones automaticas las configura el paquete "vos".
 # /etc/v-os: copias que dejaban versiones anteriores; ya van en los otros paquetes.
 rm "$resto/etc/apt/apt.conf.d/20auto-upgrades"
@@ -138,7 +139,7 @@ empaquetar vector-core amd64 "libc6, libgcc-s1, systemd" "Vector Core y su chequ
 empaquetar vos-modulos amd64 "libc6, libgcc-s1, systemd, pciutils, libnotify-bin, sudo, konsole, smartmontools, flatpak" \
     "Modulos de V-OS: integridad, validacion y diagnostico"
 empaquetar vos-escritorio all \
-    "plasma-desktop, plasma-workspace, sddm, plymouth, plymouth-themes, konsole, fontconfig, fonts-inter, fonts-jetbrains-mono, initramfs-tools, rustup, qml-qt6, qml6-module-qtquick-window, qml6-module-qt-labs-folderlistmodel, qml6-module-qtmultimedia, libqt6multimedia6, qml6-module-org-kde-plasma-plasma5support, qml6-module-org-kde-kirigami, libglib2.0-bin, x11-xserver-utils, python3, xdg-utils" \
+    "plasma-desktop, plasma-workspace, sddm, plymouth, plymouth-themes, konsole, fontconfig, fonts-inter, fonts-jetbrains-mono, initramfs-tools, rustup, qml-qt6, qml6-module-qtquick-window, qml6-module-qt-labs-folderlistmodel, qml6-module-qtmultimedia, libqt6multimedia6, qml6-module-org-kde-plasma-plasma5support, qml6-module-org-kde-kirigami, libglib2.0-bin, x11-xserver-utils, python3, xdg-utils, gamemode, mangohud, systemd-zram-generator, power-profiles-daemon" \
     "Aspecto y escritorio de V-OS"
 empaquetar vos amd64 \
     "vector-core (= $version), vos-modulos (= $version), vos-escritorio (= $version), unattended-upgrades" \

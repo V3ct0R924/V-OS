@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Category": "Virtual Desktop Switching Animation",
+        "Description": "Giro 3D entre escritorios virtuales (V-OS Nocturne)",
+        "EnabledByDefault": false,
+        "Icon": "preferences-system-windows-effect-slide",
+        "Id": "vos3d",
+        "License": "GPL",
+        "Name": "V-OS 3D"
+    },
+    "X-KDE-Ordering": 50,
+    "X-KWin-Exclusive-Category": "desktop-animations",
+    "X-Plasma-API": "javascript"
+}

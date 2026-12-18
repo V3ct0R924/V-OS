@@ -1,11 +1,10 @@
 #!/bin/sh
-# Instala y actualiza los programas de /etc/v-os/programas.conf desde Flathub,
+# Instala y actualiza los programas de /etc/v-os/programas.conf y juegos.conf desde Flathub,
 # para tener siempre la ultima version.
 #   vos-programas instalar    instala los que falten (lo hace solo al tener internet)
 #   vos-programas actualizar  actualiza todo
 #   vos-programas estado      compara lo instalado con lo ultimo de Flathub
-conf=/etc/v-os/programas.conf
-lista() { grep -v '^[[:space:]]*\(#\|$\)' "$conf"; }
+lista() { cat /etc/v-os/programas.conf /etc/v-os/juegos.conf 2>/dev/null | grep -v '^[[:space:]]*\(#\|$\)'; }
 version() { awk '/^[[:space:]]*Version:/ { print $2; exit }'; }
 flathub() { flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; }
 

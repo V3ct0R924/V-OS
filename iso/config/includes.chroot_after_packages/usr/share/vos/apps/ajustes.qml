@@ -33,6 +33,7 @@ Window {
     property int radio: 12
     property string fondoActual: "observatorio"
     property string infoSistema: ""
+    property bool modoJuego: false
 
     readonly property var categorias: [
         { t: "atmósfera", s: "palette", k: "aspecto cristal fondo tema atmosfera" },
@@ -41,9 +42,10 @@ Window {
         { t: "sonido", s: "volume_up", k: "sonido audio bluetooth" },
         { t: "energía", s: "battery_charging_full", k: "energia bateria suspender" },
         { t: "usuarios", s: "shield_person", k: "usuarios seguridad contrasena" },
+        { t: "juegos", s: "monitoring", k: "juegos steam rendimiento fps proton" },
         { t: "sistema", s: "info", k: "acerca version sistema" }
     ]
-    readonly property var modulosKde: ["", "kcm_kscreen", "kcm_networkmanagement", "kcm_pulseaudio", "kcm_powerdevilprofilesconfig", "kcm_users", ""]
+    readonly property var modulosKde: ["", "kcm_kscreen", "kcm_networkmanagement", "kcm_pulseaudio", "kcm_powerdevilprofilesconfig", "kcm_users", "", ""]
     readonly property var fondos: [
         { id: "observatorio", n: "observatorio nocturno" }, { id: "montanas", n: "picos velados" },
         { id: "cabana", n: "cabaña en la niebla" }, { id: "fiordo", n: "muelle silencioso" },
@@ -56,6 +58,7 @@ Window {
         onNewData: (orden, datos) => {
             if (orden.indexOf("cat /etc/os-release") === 0) ventana.infoSistema = datos["stdout"]
             if (orden.indexOf("#leer") >= 0) leer(datos["stdout"])
+            if (orden.indexOf("#juego") >= 0) ventana.modoJuego = datos["stdout"].indexOf("juego=1") >= 0
             disconnectSource(orden)
         }
     }
@@ -77,7 +80,7 @@ Window {
     }
     function aplicarMovimiento(quieto) {
         var v = quieto ? "false" : "true"
-        var efectos = ["scale", "magiclamp", "slide", "slidingpopups", "fadingpopups"]
+        var efectos = ["scale", "magiclamp", "vos3d", "slidingpopups", "fadingpopups"]
         efectos.forEach(function (e) { kwin("Plugins", e + "Enabled", v) })
         sh("kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor " + (quieto ? "0" : "1"))
     }
@@ -94,6 +97,7 @@ Window {
     }
     Component.onCompleted: {
         sh("cat \"" + conf + "\" 2>/dev/null; true #leer")
+        sh("/usr/bin/vos-juego estado #juego")
         sh("cat /etc/os-release; echo kernel=$(uname -r); echo equipo=$(hostname)")
     }
     function dato(clave) {
@@ -330,16 +334,34 @@ Window {
                 x: 24; y: 22; width: parent.width - 48; spacing: 10
                 Titulo { t: ventana.categorias[ventana.pagina].t
                     s: ["", "resolución, escala y monitores.", "conexiones de red y wi-fi.", "salida de audio, micrófono y bluetooth.",
-                        "suspensión y rendimiento.", "cuentas y contraseñas."][ventana.pagina] }
+                        "suspensión y rendimiento.", "cuentas y contraseñas.", "", ""][ventana.pagina] }
                 Fila { width: parent.width; titulo: "Abrir ajustes"; detalle: "se abre el panel completo de esta sección."
                     Pastilla { primario: true; texto: "abrir"
                         onPulsado: ventana.sh("kcmshell6 " + ventana.modulosKde[ventana.pagina]) } }
             }
         }
 
-        // Pagina 6: acerca de
+        // Pagina 6: juegos
         Item {
             visible: ventana.pagina === 6
+            anchors.fill: parent
+            Column {
+                x: 24; y: 22; width: parent.width - 48; spacing: 10
+                Titulo { t: "juegos"; s: "para sacarle el máximo al equipo." }
+                Fila { width: parent.width; titulo: "Modo juego"; detalle: "apaga el compositor (solo en X11) y sube el procesador a rendimiento máximo."
+                    Interruptor { activo: ventana.modoJuego; onCambiado: (v) => { ventana.modoJuego = v
+                        ventana.sh("/usr/bin/vos-juego " + (v ? "on" : "off") + " #juego" + Date.now()) } } }
+                Fila { width: parent.width; titulo: "Steam"; detalle: "se instala solo con internet. con proton para juegos de windows."
+                    Pastilla { texto: "abrir"; onPulsado: ventana.sh("flatpak run com.valvesoftware.Steam #s" + Date.now()) } }
+                Fila { width: parent.width; titulo: "Proton-GE"; detalle: "versiones de proton con más arreglos. se instalan desde protonup-qt."
+                    Pastilla { texto: "abrir"; onPulsado: ventana.sh("flatpak run net.davidotek.pupgg #p" + Date.now()) } }
+                Fila { width: parent.width; titulo: "Mejor rendimiento por juego"; detalle: "en steam › propiedades › opciones de lanzamiento: gamemoderun %command%" }
+            }
+        }
+
+        // Pagina 7: acerca de
+        Item {
+            visible: ventana.pagina === 7
             anchors.fill: parent
             Column {
                 x: 24; y: 22; width: parent.width - 48; spacing: 10

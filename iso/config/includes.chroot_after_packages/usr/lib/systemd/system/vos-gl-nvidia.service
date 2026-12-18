@@ -1,0 +1,18 @@
+[Unit]
+Description=V-OS: Driver de video NVIDIA para los programas de Flathub (Steam)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/proc/driver/nvidia/version
+ConditionPathExists=!/var/lib/v-os/gl-nvidia-hecho
+ConditionPathExists=!/run/live/medium
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/vos-programas actualizar
+ExecStartPost=/usr/bin/touch /var/lib/v-os/gl-nvidia-hecho
+Restart=on-failure
+RestartSec=5min
+TimeoutStartSec=2h
+
+[Install]
+WantedBy=multi-user.target

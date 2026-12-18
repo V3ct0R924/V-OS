@@ -19,6 +19,53 @@ PlasmoidItem {
         engine: "executable"
         onNewData: (orden) => disconnectSource(orden)
     }
+    // Etiqueta que aparece un momento al cambiar de escritorio ("escritorio 2 · desarrollo").
+    readonly property var nombresBase: ["ambient", "desarrollo", "gaming", "media"]
+    property bool iniciado: false
+    property string etiqueta: ""
+    function nombreEscritorio(id) {
+        var ids = escritorios.desktopIds, i = -1
+        for (var k = 0; k < ids.length; k++) if (ids[k] === id) i = k
+        if (i < 0) return ""
+        var propio = String(escritorios.desktopNames[i] || "")
+        var generico = /^(desktop|escritorio)\s*\d+$/i.test(propio) || propio === ""
+        var nombre = generico ? (i < nombresBase.length ? nombresBase[i] : "") : propio.toLowerCase()
+        return "escritorio " + (i + 1) + (nombre !== "" ? " · " + nombre : "")
+    }
+    Connections {
+        target: escritorios
+        function onCurrentDesktopChanged() {
+            if (!raiz.iniciado) return
+            raiz.etiqueta = raiz.nombreEscritorio(escritorios.currentDesktop)
+            if (raiz.etiqueta === "") return
+            var g = Plasmoid.containment.screenGeometry
+            etiquetaVentana.x = g.x + (g.width - 260) / 2
+            etiquetaVentana.y = g.y + 52
+            etiquetaVentana.visible = true
+            ocultar.restart()
+        }
+    }
+    Component.onCompleted: iniciado = true
+    Timer { id: ocultar; interval: 1150; onTriggered: etiquetaVentana.visible = false }
+    PlasmaCore.Dialog {
+        id: etiquetaVentana
+        location: PlasmaCore.Types.Floating
+        flags: Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput
+        backgroundHints: PlasmaCore.Dialog.NoBackground
+        mainItem: Item {
+            width: 260; height: 34
+            Rectangle {
+                anchors.centerIn: parent
+                width: texto.implicitWidth + 52; height: 30; radius: 15
+                color: "#d9050f14"; border.width: 1; border.color: "#667dd3fc"
+                Row {
+                    anchors.centerIn: parent; spacing: 8
+                    VOS.Icono { nombre: "deployed_code"; implicitWidth: 14; implicitHeight: 14; tinta: "#7dd3fc"; anchors.verticalCenter: parent.verticalCenter }
+                    Text { id: texto; text: raiz.etiqueta; color: "#e0f2fe"; font.family: "JetBrains Mono"; font.pixelSize: 11; font.weight: Font.Light; anchors.verticalCenter: parent.verticalCenter }
+                }
+            }
+        }
+    }
     VOS.Lanzador { id: menu; applet: raiz; pantalla: Plasmoid.containment.screenGeometry }
 
     fullRepresentation: Item {

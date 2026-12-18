@@ -48,7 +48,7 @@ Window {
     readonly property var filas: [
         { s: "wifi", t: "internet", d: est.red === "ok" ? ["conectado", exito] : ["sin conexión, conectate a una red", aviso] },
         { s: "deployed_code", t: "driver de video nvidia", d: textoNvidia(est.nvidia) },
-        { s: "package_2", t: "blender y vs code", d: textoGeneral(est.programas, "al día", "descargando…", "en espera de internet") },
+        { s: "package_2", t: "blender, vs code y steam", d: textoGeneral(est.programas, "al día", "descargando…", "en espera de internet") },
         { s: "terminal", t: "rust", d: textoGeneral(est.rust, "listo", "instalando…", "se instala solo en unos minutos") },
         { s: "desktop_windows", t: "resolución de la pantalla", d: est.pantalla === "si" ? ["resolución propia activa", exito] : ["estándar", apagado] }
     ]

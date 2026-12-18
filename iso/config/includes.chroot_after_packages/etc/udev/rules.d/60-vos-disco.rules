@@ -1,0 +1,3 @@
+# Planificador de disco: kyber en SSD y NVMe (la instalacion de un juego no traba lo demas), bfq en discos de plato.
+ACTION=="add|change", KERNEL=="sd[a-z]|sd[a-z][a-z]|nvme[0-9]n[0-9]", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="kyber"
+ACTION=="add|change", KERNEL=="sd[a-z]|sd[a-z][a-z]", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"

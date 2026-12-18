@@ -1,11 +1,12 @@
 [Plugins]
 blurEnabled=true
 # Animaciones: las ventanas crecen al abrir, se escurren al dock al minimizar
-# y los escritorios se deslizan.
+# y los escritorios giran en 3D (efecto propio vos3d).
 scaleEnabled=true
 squashEnabled=false
 magiclampEnabled=true
-slideEnabled=true
+slideEnabled=false
+vos3dEnabled=true
 slidingpopupsEnabled=true
 fadingpopupsEnabled=true
 dialogparentEnabled=true
